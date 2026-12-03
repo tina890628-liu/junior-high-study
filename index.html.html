@@ -1,0 +1,3403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>108課綱領航員：會考衝刺＆升學進階版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', '-apple-system', 'sans-serif']
+                    },
+                    colors: {
+                        cream: '#f7f8f5',
+                        cardbg: '#ffffff',
+                        accent: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #f7f8f5;
+            color: #1e293b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active {
+            background-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.22);
+        }
+        .fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes alertShake {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.015); }
+        }
+        .alert-pulse {
+            animation: alertShake 1.2s infinite ease-in-out;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-6">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/90 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- 品牌標題 -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('curriculum')">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-xs">
+                    <i class="fa-solid fa-compass text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-base sm:text-lg text-slate-900">108課綱領航員</span>
+                        <span class="hidden lg:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                            會考・學測・統測進階版
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block">七～九年級（7A–9B）預習複習・診斷錯題・記憶神助攻</p>
+                </div>
+            </div>
+
+            <!-- 桌面版主功能分頁 -->
+            <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl">
+                <button type="button" onclick="switchView('curriculum')" id="nav-desk-curriculum" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1.5 tab-active">
+                    <i class="fa-solid fa-book-open"></i> 預習與複習
+                </button>
+                <button type="button" onclick="switchView('quiz')" id="nav-desk-quiz" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-pen-to-square"></i> 素養題庫
+                </button>
+                <button type="button" onclick="switchView('mistakes')" id="nav-desk-mistakes" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5 relative">
+                    <i class="fa-solid fa-chart-pie text-rose-500"></i> 錯題本與統計
+                    <span id="badge-mistakes-desk" class="hidden ml-1 px-1.5 py-0.2 text-xs bg-rose-500 text-white rounded-full">0</span>
+                </button>
+                <button type="button" onclick="switchView('tutor')" id="nav-desk-tutor" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-robot text-indigo-600"></i> AI 家教
+                </button>
+            </nav>
+
+            <!-- 右側功能按鈕：10題過關挑戰 & 紀錄備份 -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="openGatekeeperModal(true)" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-xs transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>10題過關挑戰</span>
+                </button>
+                <button type="button" onclick="openBackupModal()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition flex items-center gap-1.5" title="匯出/匯入學習紀錄">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span class="hidden xl:inline">備份</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容容器 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+
+        <!-- 頂部學習進度與2小時守護計時儀表板 -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 shrink-0">
+                        <i class="fa-solid fa-chart-line text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="font-bold text-slate-800 text-base">九年級會考衝刺＆升學銜接進度</h1>
+                            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200" id="streak-badge-text">
+                                衝刺動能：0 分
+                            </span>
+                            <button type="button" onclick="openAutomationGuideModal()" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition flex items-center gap-1" title="查看手機/平板每2小時自動跳出設定">
+                                <i class="fa-solid fa-clock"></i>
+                                <span>2H倒數：<span id="gatekeeper-countdown-text" class="font-mono font-bold">02:00:00</span></span>
+                            </button>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5" id="progress-summary-text">正在整理您的學習進度...</p>
+                    </div>
+                </div>
+
+                <!-- 數據指標卡片 -->
+                <div class="grid grid-cols-4 gap-2 sm:gap-3 shrink-0">
+                    <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100 text-center">
+                        <div class="text-[11px] text-slate-500">已精熟單元</div>
+                        <div class="text-sm sm:text-base font-bold text-emerald-600" id="stat-mastered">0 / 0</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100 text-center">
+                        <div class="text-[11px] text-slate-500">今日學習</div>
+                        <div class="text-sm sm:text-base font-bold text-blue-600" id="stat-today-minutes">0 分鐘</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100 text-center cursor-pointer hover:bg-rose-50 transition" onclick="switchView('mistakes')">
+                        <div class="text-[11px] text-slate-500">待消滅錯題</div>
+                        <div class="text-sm sm:text-base font-bold text-rose-600" id="stat-mistakes">0 題</div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100 text-center cursor-pointer hover:bg-indigo-50 transition" onclick="switchView('mistakes')">
+                        <div class="text-[11px] text-slate-500">總答對率</div>
+                        <div class="text-sm sm:text-base font-bold text-indigo-600" id="stat-overall-accuracy">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 雙色進度條：精熟 + 學習中 -->
+            <div class="w-full bg-slate-100 h-2.5 rounded-full mt-4 overflow-hidden flex">
+                <div id="bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                <div id="bar-learning" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 視圖 1：預習與複習雙軌系統 ==================== -->
+        <div id="view-curriculum" class="view-section fade-in">
+            <!-- 學期與科目篩選列 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-xs space-y-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="semester-tabs"></div>
+                <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="subject-tabs"></div>
+                    <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i>
+                        <span>完成預習暖身與複習輸出，會考與高中銜接更穩！</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左右雙欄：左側單元清單 / 右側預習與複習詳細攻略 -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="lg:col-span-4 space-y-2.5" id="unit-list-container"></div>
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs" id="unit-detail-container"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 視圖 2：素養題庫測驗 ==================== -->
+        <div id="view-quiz" class="view-section hidden fade-in">
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 mb-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-check text-blue-600"></i> 會考＆升學素養實戰題庫
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">每題皆標示「出處」、「解題步驟」、「觀念糾正」與「記憶神助攻」</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <select id="quiz-subject-filter" onchange="resetQuizSession()" class="text-xs sm:text-sm font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                            <option value="ALL">全科綜合出題</option>
+                            <option value="國文">國文</option>
+                            <option value="英語">英語</option>
+                            <option value="數學">數學</option>
+                            <option value="自然">自然</option>
+                            <option value="社會">社會</option>
+                        </select>
+                        <button type="button" onclick="generateAIQuestionForCurrentUnit()" id="btn-ai-gen-question" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            <span>AI 生成新素養題</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-card-container" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 視圖 3：診斷式錯題本 ＋ 各科圓餅圖 ＋ 日/週/月統計 ==================== -->
+        <div id="view-mistakes" class="view-section hidden fade-in space-y-6">
+            <div class="max-w-5xl mx-auto space-y-6">
+
+                <!-- 各科圓餅圖 & 日/週/月累計統計 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 各科答對與精熟合計圓餅圖 -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-pie text-blue-600"></i> 各科答對與精熟分布
+                                </h2>
+                                <select id="pie-metric-select" onchange="renderSubjectPieChart()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700">
+                                    <option value="combined">綜合能力 (答對+精熟)</option>
+                                    <option value="correct">各科累計答對題數</option>
+                                    <option value="mastered">各科已精熟單元數</option>
+                                </select>
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3">一眼看出五科均衡度，哪科較弱就優先補強</p>
+                        </div>
+
+                        <div class="relative w-full h-52 flex items-center justify-center">
+                            <canvas id="subject-pie-chart"></canvas>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-5 gap-1.5 text-center" id="pie-subject-breakdown"></div>
+                    </div>
+
+                    <!-- 每日 / 每週 / 每月 學習時數與得分統計 -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-calendar-check text-emerald-600"></i> 日 / 週 / 月學習時數與戰績統計
+                                    </h2>
+                                    <p class="text-xs text-slate-500">結合專注時間、答對/答錯題數與「錯題消滅/複習完成」加權得分</p>
+                                </div>
+                                <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                                    <button type="button" onclick="switchStatsPeriod('day')" id="stats-period-day" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition">今日</button>
+                                    <button type="button" onclick="switchStatsPeriod('week')" id="stats-period-week" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">本週 (7日)</button>
+                                    <button type="button" onclick="switchStatsPeriod('month')" id="stats-period-month" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">本月 (30日)</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4" id="period-stats-cards"></div>
+                        </div>
+
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-chart-column mr-1 text-blue-600"></i> 近 7 日答題正確率趨勢</span>
+                                <button type="button" onclick="logManualStudyTime()" class="text-xs font-bold text-emerald-700 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg transition">
+                                    <i class="fa-solid fa-plus mr-1"></i>補登課本複習 30 分鐘
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2" id="weekly-trend-bars"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 黃金三連對錯題消滅本 Banner -->
+                <div class="bg-rose-50/90 rounded-2xl border border-rose-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-rose-900 flex items-center gap-2">
+                            <i class="fa-solid fa-fire-flame-curved text-rose-600"></i> 診斷式錯題本（三連對畢業 ＋ 錯因分類 ＋ 記憶神助攻）
+                        </h2>
+                        <p class="text-xs sm:text-sm text-rose-700 mt-1">
+                            每道錯題都附上<strong>題目出處、詳細解題過程、錯在哪裡/正確觀念、錯誤原因標籤</strong>與<strong>記憶神助攻</strong>。連續答對 <strong>3 次（3/3）</strong>即可畢業！
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button type="button" onclick="startMistakeReviewMode(false)" id="btn-start-mistake-review" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs transition flex items-center gap-2">
+                            <i class="fa-solid fa-play"></i> 三連對特訓
+                        </button>
+                        <button type="button" onclick="startMistakeReviewMode(true)" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs sm:text-sm font-bold transition">
+                            <i class="fa-solid fa-bolt mr-1"></i> 集中快速複習
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 錯題互動特訓區 -->
+                <div id="mistake-review-arena" class="hidden bg-white rounded-2xl border-2 border-rose-300 p-5 sm:p-7 shadow-sm"></div>
+
+                <!-- 錯題清單切換與科目篩選 -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="renderMistakesList('active')" id="tab-mistake-active" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white transition">
+                            待攻克錯題 (<span id="count-active-mistakes">0</span>)
+                        </button>
+                        <button type="button" onclick="renderMistakesList('graduated')" id="tab-mistake-graduated" class="px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition">
+                            已三連對畢業 (<span id="count-graduated-mistakes">0</span>)
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-slate-500">篩選科目：</span>
+                        <select id="mistake-subject-filter" onchange="renderMistakesList(currentMistakeListTab)" class="text-xs font-bold bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700">
+                            <option value="ALL">全部科目</option>
+                            <option value="國文">國文</option>
+                            <option value="英語">英語</option>
+                            <option value="數學">數學</option>
+                            <option value="自然">自然</option>
+                            <option value="社會">社會</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="mistakes-list-container" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ==================== 視圖 4：AI 蘇格拉底家教 ==================== -->
+        <div id="view-tutor" class="view-section hidden fade-in">
+            <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col" style="min-height: 540px;">
+                <div class="p-4 sm:p-5 border-b border-slate-100 bg-indigo-50/60 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-xs">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-bold text-slate-900 text-base sm:text-lg">蘇格拉底引導式 AI 家教</h2>
+                            <p class="text-xs text-slate-600">用生活例子與記憶法一步步引導你推理，不直接丟死背答案</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="clearChatHistory()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-3 py-1.5 rounded-lg hover:bg-white transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i>清除對話
+                    </button>
+                </div>
+
+                <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <span class="text-xs text-slate-400 shrink-0">快速提問：</span>
+                    <button type="button" onclick="quickAskTutor('請用諧音或畫面聯想法，幫我記住浮力與液體密度的觀念。')" class="text-xs bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-full shrink-0 transition">
+                        💡 浮力記憶法提示
+                    </button>
+                    <button type="button" onclick="quickAskTutor('我解一元二次方程式常忘記公式或漏根，請一步步提示我怎麼檢查？')" class="text-xs bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-full shrink-0 transition">
+                        📐 一元二次方程式引導
+                    </button>
+                    <button type="button" onclick="quickAskTutor('國三會考前兩個月，國文與社會長文題怎麼抓重點才不會寫不完？')" class="text-xs bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-full shrink-0 transition">
+                        📖 會考長文閱讀策略
+                    </button>
+                </div>
+
+                <div id="chat-messages-container" class="flex-1 p-4 sm:p-6 space-y-4 overflow-y-auto max-h-[420px]"></div>
+
+                <form onsubmit="handleChatSubmit(event)" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-end gap-2">
+                    <textarea id="chat-input" rows="1" placeholder="輸入不會的題目、想記住的公式或觀念，老師會一步步引導你..." class="flex-1 resize-none rounded-xl border border-slate-300 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 max-h-32" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleChatSubmit(event);}"></textarea>
+                    <button type="submit" id="btn-chat-send" class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition flex items-center gap-2 shrink-0">
+                        <span>發送</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== 頁面最下方：隨機科學學習與記憶法教學區 ==================== -->
+        <section class="mt-10 bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-brain"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">會考・學測・統測 科學記憶與學習法</span>
+                            <span class="text-xs text-slate-400" id="study-method-index-label">精選方法 #1</span>
+                        </div>
+                        <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5" id="study-method-title">載入學習法中...</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                    <button type="button" onclick="pickRandomStudyMethod(true)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-shuffle"></i> 隨機換一種方法
+                    </button>
+                    <button type="button" onclick="toggleAllStudyMethodsDrawer()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition">
+                        <i class="fa-solid fa-list-ul mr-1"></i> 查看全部方法
+                    </button>
+                </div>
+            </div>
+
+            <div id="study-method-card" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start"></div>
+            <div id="all-study-methods-drawer" class="hidden mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </section>
+
+    </main>
+
+    <!-- 手機版底部固定導覽列 -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-40 grid grid-cols-4 h-16 shadow-md">
+        <button type="button" onclick="switchView('curriculum')" id="nav-mob-curriculum" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-blue-600 font-bold text-xs">
+            <i class="fa-solid fa-book-open text-lg"></i>
+            <span>預習複習</span>
+        </button>
+        <button type="button" onclick="switchView('quiz')" id="nav-mob-quiz" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-xs">
+            <i class="fa-solid fa-pen-to-square text-lg"></i>
+            <span>素養題庫</span>
+        </button>
+        <button type="button" onclick="switchView('mistakes')" id="nav-mob-mistakes" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-xs relative">
+            <i class="fa-solid fa-chart-pie text-lg"></i>
+            <span>錯題統計</span>
+            <span id="badge-mistakes-mob" class="hidden absolute top-1.5 right-6 px-1.5 py-0.2 text-[10px] bg-rose-500 text-white rounded-full font-bold">0</span>
+        </button>
+        <button type="button" onclick="switchView('tutor')" id="nav-mob-tutor" class="mob-nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium text-xs">
+            <i class="fa-solid fa-robot text-lg"></i>
+            <span>AI家教</span>
+        </button>
+    </nav>
+
+    <!-- ==================== 2小時 10題綜合過關挑戰 Modal ==================== -->
+    <div id="gatekeeper-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-auto border-2 border-amber-400 fade-in">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg leading-tight">2小時使用・10題綜合過關挑戰</h3>
+                        <p class="text-xs text-amber-100">答對 7 題（含）以上即可放行；未滿 7 題需打開課本複習！</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGatekeeperModalIfAllowed()" id="btn-close-gatekeeper" class="text-xs bg-black/25 hover:bg-black/40 px-3 py-1.5 rounded-lg transition">
+                    暫時離開
+                </button>
+            </div>
+            <div id="gatekeeper-body" class="p-5 sm:p-7"></div>
+        </div>
+    </div>
+
+    <!-- 手機/平板每2小時自動跳出設定說明 Modal -->
+    <div id="automation-guide-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-xl my-auto fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen-button text-blue-600"></i> 手機 / 平板每 2 小時自動啟動設定
+                </h3>
+                <button type="button" onclick="document.getElementById('automation-guide-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4 text-sm text-slate-700 leading-relaxed max-h-[70vh] overflow-y-auto pr-1">
+                <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+                    <div class="font-bold text-blue-900 mb-1">網址自動啟動參數</div>
+                    <p class="text-xs text-blue-800">在學習網頁網址後方加上 <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-rose-600">?mode=gatekeeper</code>，開啟就會<strong>直接進入 10 題綜合過關模式</strong>。</p>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-4">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1.5">
+                        <i class="fa-brands fa-android text-emerald-600 text-lg"></i> Android 手機 / 平板（MacroDroid）
+                    </h4>
+                    <ol class="list-decimal list-inside text-xs space-y-1.5 text-slate-600">
+                        <li>安裝 <strong>MacroDroid</strong>，設定觸發器為「每 2 小時」或「螢幕開啟累計 2 小時」。</li>
+                        <li>動作選擇「開啟網站」，填入本網址並加上 <code class="bg-slate-100 px-1 rounded">?mode=gatekeeper</code>。</li>
+                        <li>可搭配 Android「數位健康」設定娛樂 App 時段，強化自律管理。</li>
+                    </ol>
+                </div>
+                <div class="border border-slate-200 rounded-xl p-4">
+                    <h4 class="font-bold text-slate-900 flex items-center gap-2 mb-1.5">
+                        <i class="fa-brands fa-apple text-slate-800 text-lg"></i> iPhone / iPad（捷徑 Shortcuts）
+                    </h4>
+                    <ol class="list-decimal list-inside text-xs space-y-1.5 text-slate-600">
+                        <li>開啟內建「<strong>捷徑</strong>」→「自動化」→ 新增特定時段或開啟指定 App。</li>
+                        <li>動作選擇「<strong>打開 URL</strong>」，貼上含 <code class="bg-slate-100 px-1 rounded">?mode=gatekeeper</code> 的網址。</li>
+                    </ol>
+                </div>
+                <div class="flex items-center justify-between pt-2">
+                    <button type="button" onclick="playWarningAlarmSound()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-volume-high"></i> 測試警告音效
+                    </button>
+                    <button type="button" onclick="document.getElementById('automation-guide-modal').classList.add('hidden'); openGatekeeperModal(true);" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">
+                        立即開始 10 題挑戰
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 學習紀錄匯出/匯入 Modal -->
+    <div id="backup-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl fade-in space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-lg text-slate-900">跨裝置學習紀錄備份</h3>
+                <button type="button" onclick="closeBackupModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                所有的預習/複習進度、錯題紀錄、每日/週/月學習統計與筆記都會自動保存在此裝置。您也可以匯出 JSON 檔帶到其他手機、平板或電腦繼續使用。
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportProgressJSON()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-download"></i> 下載備份檔
+                </button>
+                <button type="button" onclick="copyProgressJSON()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-copy"></i> 複製 JSON
+                </button>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">還原備份資料（貼上 JSON 字串）：</label>
+                <textarea id="import-json-textarea" rows="4" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder='{"selectedSemester":"9A",...}'></textarea>
+                <div class="mt-2 flex justify-end gap-2">
+                    <button type="button" onclick="importProgressJSON()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                        確認匯入還原
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 訊息提示 Toast 容器 -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. 台灣 108 課綱（七上～九下）全科預習與複習資料庫
+            // =========================================================================
+            const SEMESTERS = [
+                { id: '7A', name: '七上', grade: '7' },
+                { id: '7B', name: '七下', grade: '7' },
+                { id: '8A', name: '八上', grade: '8' },
+                { id: '8B', name: '八下', grade: '8' },
+                { id: '9A', name: '九上', grade: '9' },
+                { id: '9B', name: '九下', grade: '9' }
+            ];
+
+            const SUBJECTS = ['國文', '英語', '數學', '自然', '社會'];
+
+            const CURRICULUM_DATA = [
+                // 國文
+                {
+                    id: 'chi-7a', semester: '7A', subject: '國文',
+                    title: '記敘文脈絡、六書造字與生活語感',
+                    examTag: '會考基礎・閱讀起點',
+                    warmup: {
+                        q: '讀記敘文時，為什麼要先找出「人、事、時、地、物」與轉折點？',
+                        hint: '想想看，如果少了一個人物或時間順序亂掉，故事會發生什麼事？'
+                    },
+                    previewConcept: '記敘文就像一部短片，核心在於「事件怎麼發生、主角遇到什麼衝突、最後有了什麼轉變」。國一先把字音字形與文意線索抓穩，升上國三寫長文與古文才不會迷路。',
+                    keyTerms: ['六書（象形、指事、會意、形聲、轉注、假借）', '記敘三要素（時間、地點、人物）與因果轉折', '工具書查檢與詞語感情色彩'],
+                    preChecklist: ['先看一遍課文標題與插圖，猜猜這篇在講什麼', '圈出不認識的生字或成語，先查注音與白話意思', '試著用 1 句話說出這課主要在寫誰做了什麼事'],
+                    reviewPoints: ['形聲字「形旁表義、聲旁表音」是猜測生字意思的重要線索', '判斷褒義、貶義或中性詞，一定要放回句子情境看語氣'],
+                    pitfall: {
+                        myth: '看到字形長得很像的字，直接當成同一個意思或同一個讀音。',
+                        truth: '形聲字聲旁可能因語音演變而不準，必須結合「部首意義」與「上下文語境」判斷。'
+                    },
+                    bridgeNote: '會考國文白話文與文言文都很重視「線索推論」；高中學測與統測國文更強調多文本比對與論點抓重點。',
+                    recallPrompt: '不看課本，試著說出：(1) 形聲字怎麼拆解？(2) 記敘文轉折處常出現什麼訊號？(3) 哪一個成語你最容易寫錯字？'
+                },
+                {
+                    id: 'chi-7b', semester: '7B', subject: '國文',
+                    title: '現代詩意象、譬喻轉化與修辭辨析',
+                    examTag: '會考常考・修辭推理',
+                    warmup: {
+                        q: '把「晚霞」比喻成「打翻的橘色顏料」，這樣寫的好處是什麼？',
+                        hint: '把抽象或常見的景物，變成有畫面感的具體東西。'
+                    },
+                    previewConcept: '現代詩與散文常用「譬喻、轉化、映襯」把抽象情感畫出來。預習時先抓出詩中重複出現的「意象（畫面）」與情緒轉變。',
+                    keyTerms: ['明喻、隱喻、借喻的辨別', '擬人化與擬物化（轉化修辭）', '詩歌意象與抒情主旨'],
+                    preChecklist: ['把詩或課文大聲朗讀一遍，感受節奏與停頓', '畫出描寫顏色、聲音或動作的詞句', '找出作者想表達的心情是開心、思念還是孤單'],
+                    reviewPoints: ['分辨修辭的關鍵在於「有沒有出現喻詞（如、像、彷彿）」以及「是否賦予非人物人類/物體特質」', '會考修辭題常考「下列何者未使用譬喻法」，務必逐句檢核'],
+                    pitfall: {
+                        myth: '只要句子裡有「像」字，就一定是譬喻修辭。',
+                        truth: '「他長得像他爸爸」是事實陳述，不是譬喻；譬喻必須是「不同類事物之間有相似點」的聯想。'
+                    },
+                    bridgeNote: '修辭與意象判讀是會考選擇題常客，也是高一寫作運用「具體描寫」取代空泛形容詞的基礎。',
+                    recallPrompt: '不看筆記，說出：(1) 譬喻與單純比較的差別？(2) 擬人與擬物各舉一個例子？(3) 這課最打動你的一句話是什麼？'
+                },
+                {
+                    id: 'chi-8a', semester: '8A', subject: '國文',
+                    title: '古文基礎詞彙、寓言故事與句型結構',
+                    examTag: '會考重點・古今異義',
+                    warmup: {
+                        q: '在古文裡，「走」常常不是用走的，而是指什麼動作？',
+                        hint: '聯想成語「走馬看花」或《木蘭詩》「雙兔傍地走」。'
+                    },
+                    previewConcept: '八上開始接觸較多文言短文與寓言。預習時先抓「誰做了什麼事、結果如何」，不要一遇到文言字就慌張逐字硬翻。',
+                    keyTerms: ['古今異義詞（如：走、去、卑鄙、交通）', '寓言故事的「表層情節」與「深層寓意」', '倒裝句與省略句還原'],
+                    preChecklist: ['先讀白話導讀或題幹背景，掌握故事大綱', '把看不懂的文言詞圈起來，先跳過讀完一整段再回頭猜', '寫出這則寓言想勸世人什麼道理'],
+                    reviewPoints: ['寓言題常問「寓意」，切忌只停留在故事表面情節，要推論出對人生或處事的啟示', '一詞多義題要代入原句檢查語意是否通順'],
+                    pitfall: {
+                        myth: '古文每個字都要死背白話翻譯，沒背到就看不懂。',
+                        truth: '會考文言文重視「上下文推敲」與「詞性/結構判斷」，先把主詞、動詞找出來，意思通常就清楚大半。'
+                    },
+                    bridgeNote: '八上古文語感是九年級會考文言閱讀題組的敲門磚，升高中後古文比重與文本長度會進一步拉高。',
+                    recallPrompt: '不看講義，說出：(1) 兩個古今意思不同的詞彙？(2) 寓言故事怎麼抓出核心寓意？(3) 遇到長句怎麼找主詞與動詞？'
+                },
+                {
+                    id: 'chi-8b', semester: '8B', subject: '國文',
+                    title: '經典文言文選讀、詞曲流變與應用文',
+                    examTag: '會考常考・題辭書信',
+                    warmup: {
+                        q: '祝賀醫生診所開幕用「杏林春暖」，祝賀老師或學校用「杏壇之光」，兩者差在哪？',
+                        hint: '「林」像一片樹林，「壇」是講台。'
+                    },
+                    previewConcept: '八下涵蓋古典散文、韻文流變與書信題辭等實用應用文。預習時把不同情境的祝賀詞與書信格式做分類整理。',
+                    keyTerms: ['近體詩（絕句、律詩）格律概念與詞曲特色', '書信結構（提稱語、正文、祝賀語、署名）', '常見題辭（教育、醫界、婚嫁、喪弔、商店）'],
+                    preChecklist: ['整理本課出現的應用文情境與對象', '分辨韻文是「重押韻、字數整齊」還是「句式長短錯落」', '完成 1 題應用文情境配對練習'],
+                    reviewPoints: ['題辭與書信提稱語要看「受詞身分」與「場合性質」，切勿張冠李戴', '古典詩詞常考季節線索、景物烘托的情感'],
+                    pitfall: {
+                        myth: '只要看到「桃李」就一律選祝賀老師，不管上下句情境。',
+                        truth: '需看完整語句與場合，「桃李滿天下」多指教學有成，但仍要結合題目設定的對象與文意。'
+                    },
+                    bridgeNote: '應用文與古典韻文是會考必考題型，統測與學測也常結合生活情境考語用得體性。',
+                    recallPrompt: '不看提示，說出：(1) 教育界與醫界常見題辭各一組？(2) 絕句與律詩在句數上有何差異？(3) 書信提稱語的作用是什麼？'
+                },
+                {
+                    id: 'chi-9a', semester: '9A', subject: '國文',
+                    title: '說明文結構、圖表文本與議論文論點論證',
+                    examTag: '會考高分關鍵・長文判讀',
+                    warmup: {
+                        q: '讀一篇議論文時，作者寫「有人認為……然而……」通常是要強調哪一邊？',
+                        hint: '轉折詞後面往往藏著作者真正的立場。'
+                    },
+                    previewConcept: '九上強化說明文、議論文與跨領域圖表文本。預習時先看標題與圖表說明，抓出「作者主張什麼」以及「用什麼證據支持」。',
+                    keyTerms: ['論點、論據與論證邏輯', '說明方法（舉例、數據、比較、分類）', '圖文轉譯與跨文本比較'],
+                    preChecklist: ['先看圖表標題、單位與圖例，再對照文字說明', '畫出文中「但是、然而、因此、總而言之」等邏輯路標', '用一句話寫出作者最想說服讀者的一件事'],
+                    reviewPoints: ['議論文題目常考「作者態度」或「反駁了哪種看法」，務必區分「他人觀點」與「作者觀點」', '長文閱讀先看題目問什麼，再帶著問題回文定位'],
+                    pitfall: {
+                        myth: '文章裡提到的例子或數據，就是作者支持的核心論點。',
+                        truth: '例子與數據是「論據（證據）」，用來支撐「論點（主張）」；有時作者舉反面例子是為了凸顯相反立場。'
+                    },
+                    bridgeNote: '這正是會考國文拉開級距的核心能力，也是高中學測、統測國文混合題與長文素養題的主戰場。',
+                    recallPrompt: '不看文章，說出：(1) 論點與論據的差別？(2) 看到轉折詞時該怎麼抓重點？(3) 讀圖表前必看哪兩個項目？'
+                },
+                {
+                    id: 'chi-9b', semester: '9B', subject: '國文',
+                    title: '會考全冊整合、文言白話雙題組與寫作立意',
+                    examTag: '會考衝刺・升學實戰',
+                    warmup: {
+                        q: '寫會考作文時，如果題目是經驗反思類，開頭該怎麼寫才不會離題？',
+                        hint: '先扣緊題目關鍵詞，點出一個具體經驗或轉折情境。'
+                    },
+                    previewConcept: '九下進入會考總複習與寫作實戰。預習重點在於「把零散的文言/白話技巧串成答題流程」與「建立自己的寫作素材庫」。',
+                    keyTerms: ['雙文本對照閱讀策略', '寫作審題、立意取材與首尾呼應', '考場時間分配與選項刪去法'],
+                    preChecklist: ['挑一篇歷屆閱讀題組，計時作答並圈出干擾選項', '盤點自己最熟悉的 3 個生活故事（成長、挫折、人際）', '檢視過去錯題最常錯在「文意理解」還是「字詞推論」'],
+                    reviewPoints: ['寫作不要只流水帳記敘，務必加入「轉折」與「體悟/反思」，讓立意深刻', '遇到模稜兩可的選項，優先找出「過度推論」或「無中生有」的敘述'],
+                    pitfall: {
+                        myth: '作文寫得很長、用很多難詞就一定拿高分。',
+                        truth: '會考寫作看重「切合題意、結構完整、敘寫具體與省思深度」，文句通順清楚比堆砌艱深詞彙更重要。'
+                    },
+                    bridgeNote: '九下整合能力直接決定會考國文等級，並為高一國文閱讀素養與寫作課程打下穩固基礎。',
+                    recallPrompt: '不看提示，說出：(1) 雙文本閱讀最常比什麼？(2) 寫作如何避免流水帳？(3) 遇到不確定的選項怎麼刪去？'
+                },
+
+                // 英語
+                {
+                    id: 'eng-7a', semester: '7A', subject: '英語',
+                    title: 'Be動詞與現在簡單式、WH疑問句與所有格',
+                    examTag: '會考基礎・句型骨架',
+                    warmup: {
+                        q: '主詞是 She 或 Tom 時，現在簡單式的動詞後面通常要注意什麼變化？',
+                        hint: '第三人稱單數現在式，動詞常會加上 s 或 es。'
+                    },
+                    previewConcept: '七上是英文句子的地基。先搞清楚「哪一句有 Be 動詞、哪一句是一般動詞」，兩者在否定句與疑問句的助動詞完全不同。',
+                    keyTerms: ['am / are / is 與一般動詞（do / does）分工', '主格、受格、所有格與所有格代名詞', 'Who / What / Where / When / How 疑問詞'],
+                    preChecklist: ['先念出本課單字與例句，注意重音與拼字規則', '分出哪些例句是 Be 動詞、哪些是一般動詞', '試著用本課句型造 2 個跟自己生活有關的句子'],
+                    reviewPoints: ['句中有 Be 動詞（am/are/is）就用 Be 動詞否定/問句；沒有 Be 動詞才請出助動詞 do / does', '出現 does / doesn’t 時，後面的動詞一定要還原為「原形動詞」'],
+                    pitfall: {
+                        myth: 'Does he plays basketball?（加了 does 還把 plays 留著 s）。',
+                        truth: '助動詞 does 已經扛走第三人稱單數與時態任務，後面動詞必須用原形 play。'
+                    },
+                    bridgeNote: '句型骨架若在國一打牢，後續所有時態、被動語態與子句都只是在這個骨架上疊加。',
+                    recallPrompt: '不看筆記，說出：(1) Be 動詞與一般動詞問句差在哪？(2) does 後面動詞要原形還是加 s？(3) 造一個 Where 開頭的問句。'
+                },
+                {
+                    id: 'eng-7b', semester: '7B', subject: '英語',
+                    title: '現在進行式、祈使句、感嘆句與數量詞',
+                    examTag: '會考基礎・情境表達',
+                    warmup: {
+                        q: '看到句中有 Look! 或 Listen! 時，動作通常正在發生，該用什麼時態？',
+                        hint: 'be 動詞 + V-ing。'
+                    },
+                    previewConcept: '七下學習「正在發生的動作」與「命令/請求/感嘆」句型，並開始接觸可數與不可數名詞的數量表達。',
+                    keyTerms: ['現在進行式（be + V-ing）與去 e 加 ing 規則', '祈使句（原形動詞開頭 / Don’t + 原形）', 'How many（可數複數）與 How much（不可數）'],
+                    preChecklist: ['把課本單字分成「可數名詞」與「不可數名詞」兩欄', '練習把一般句子改成現在進行式', '念出 2 個祈使句與感嘆句例句'],
+                    reviewPoints: ['不可數名詞（如 water, money, homework, advice）沒有複數 s，前面不用 a/an，問數量用 How much', '祈使句主詞省略 you，動詞一律用原形開頭'],
+                    pitfall: {
+                        myth: 'She is know the answer.（進行式直接把 know 加上 ing 或留著 be 動詞）。',
+                        truth: '進行式結構是「be 動詞 + V-ing」，且部分表示狀態/感覺的動詞（如 know, like, want）通常不用進行式。'
+                    },
+                    bridgeNote: '可數與不可數的觀念在會考克漏字與閱讀理解很常出現，也是高中英文文法與寫作的基礎。',
+                    recallPrompt: '不看提示，說出：(1) 現在進行式公式？(2) How many 與 How much 怎麼分？(3) 舉兩個常見不可數名詞。'
+                },
+                {
+                    id: 'eng-8a', semester: '8A', subject: '英語',
+                    title: '過去簡單式、過去進行式與頻率副詞',
+                    examTag: '會考常考・時間線索',
+                    warmup: {
+                        q: '看到 yesterday、last night 或 two days ago，動詞時間要拉到哪裡？',
+                        hint: '已經發生的過去時間。'
+                    },
+                    previewConcept: '八上開始拉出「時間軸」：過去發生的事用過去簡單式；過去某個時間點正在進行的事用過去進行式（was/were + V-ing）。',
+                    keyTerms: ['規則與不規則動詞過去式變化', '過去進行式（was / were + V-ing）', '頻率副詞（always, usually, sometimes, never）位置'],
+                    preChecklist: ['整理本課不規則動詞三態（原形－過去式－過去分詞）', '比較「昨天 7 點我在寫功課」與「昨天我寫了功課」的差別', '用頻率副詞描述自己放學後的習慣'],
+                    reviewPoints: ['過去式疑問句與否定句要用助動詞 did / didn’t，後方動詞一律用「原形」', '頻率副詞通常放在「Be 動詞之後、一般動詞之前」'],
+                    pitfall: {
+                        myth: 'Did you went to school yesterday?（did 後面還用 went）。',
+                        truth: '助動詞 did 已經表示過去，後面動詞必須還原為 go。'
+                    },
+                    bridgeNote: '時態判斷是會考英語拿分的關鍵，高中學測與統測閱讀更要求透過時態前後文推論事件先後順序。',
+                    recallPrompt: '不看筆記，說出：(1) 過去進行式結構？(2) didn’t 後面動詞要怎樣？(3) 頻率副詞放在哪裡？'
+                },
+                {
+                    id: 'eng-8b', semester: '8B', subject: '英語',
+                    title: '比較級/最高級、不定代名詞與連接詞',
+                    examTag: '會考重點・句型比較',
+                    warmup: {
+                        q: '兩者比較用比較級，三者或以上比較通常用什麼？',
+                        hint: '最高級，前面常搭配 the。'
+                    },
+                    previewConcept: '八下重點在「比較結構」與「連接詞邏輯」。看懂句中是在比大小、比程度，還是把兩個子句連在一起（因為、雖然、如果）。',
+                    keyTerms: ['形容詞/副詞比較級（-er / more ... than）與最高級（the -est / the most）', '不定代名詞（one / ones, other / others, another）', '連接詞（because, although / though, if, when）'],
+                    preChecklist: ['分出短音節（加 -er/-est）與多音節（加 more/most）形容詞', '試著用 although 與 because 各造一個完整句子', '分辨 one 與 it 在代名詞用法上的不同'],
+                    reviewPoints: ['although / though（雖然）與 but（但是）不可同時出現在同一句；because（因為）與 so（所以）也不可同時連用', 'it 指「同一樣東西」；one 指「同類中任一個」'],
+                    pitfall: {
+                        myth: 'Although it rained, but we went out.（同時用 Although 和 but）。',
+                        truth: '英文中「雖然」與「但是」只能擇一使用，兩者同現屬於文法錯誤。'
+                    },
+                    bridgeNote: '連接詞決定句子邏輯方向，是會考閱讀測驗與高中英文翻譯、作文最容易失分的細節。',
+                    recallPrompt: '不看提示，說出：(1) Although 和 but 為什麼不能一起用？(2) one 與 it 的差別？(3) 造一個比較級句子。'
+                },
+                {
+                    id: 'eng-9a', semester: '9A', subject: '英語',
+                    title: '現在完成式、被動語態與關係代名詞',
+                    examTag: '會考核心三大文法・必考',
+                    warmup: {
+                        q: '「這支手機是我爸買的」與「我爸買了這支手機」，主詞動作方向一樣嗎？',
+                        hint: '被動語態強調主詞「被……」；主動語態強調主詞「主動……」。'
+                    },
+                    previewConcept: '九上是會考文法三大魔王集結區：現在完成式（have/has + p.p.）、被動語態（be + p.p.）、關係代名詞（who / which / that）。務必先抓出「過去分詞 p.p.」。',
+                    keyTerms: ['現在完成式（經驗、持續、已完成）與 since / for 線索', '被動語態（be + p.p. + by...）', '關係代名詞引導形容詞子句修飾先行詞'],
+                    preChecklist: ['熟記常見不規則動詞的 p.p.（如 go-went-gone, do-did-done, write-wrote-written）', '練習把主動句改寫成被動句，確認受詞變成新主詞', '看懂關係代名詞如何把兩句話合成一句'],
+                    reviewPoints: ['看到明確過去時間（yesterday, last week, in 2020）用過去簡單式，不用現在完成式；看到 since + 過去時間/子句常用現在完成式', '關係代名詞若在子句中當「受詞」，在非限定或特定情境下可省略，但先確認先行詞是人還是物'],
+                    pitfall: {
+                        myth: 'I have finished my homework last night.（把完成式跟明確過去時間混用）。',
+                        truth: '有明確過去時間點（last night）要用過去簡單式 finished；現在完成式強調與現在的連結或持續/經驗。'
+                    },
+                    bridgeNote: '這三大文法在會考占比極高，也是高中英文長句閱讀與克漏字的基礎結構。',
+                    recallPrompt: '不看筆記，說出：(1) 被動語態基本公式？(2) since 常搭配哪種時態？(3) 關係代名詞 who 與 which 怎麼分？'
+                },
+                {
+                    id: 'eng-9b', semester: '9B', subject: '英語',
+                    title: '會考全冊句型整合、長篇閱讀與聽力策略',
+                    examTag: '會考衝刺・實戰拿分',
+                    warmup: {
+                        q: '做英文長篇閱讀測驗時，遇到生字但跟題目無關，該怎麼辦？',
+                        hint: '先看題目問什麼，別在無關的生字卡太久。'
+                    },
+                    previewConcept: '九下重點在於綜合演練：把時態、語態、子句與單字放回完整文章與對話中，訓練快速抓主旨、細節與推論的能力。',
+                    keyTerms: ['段落主題句與轉折詞（However, Therefore, Instead）', '對話情境與言外之意推論', '考場時間控管與錯題回顧'],
+                    preChecklist: ['每天維持 10～15 分鐘單字與短文閱讀手感', '檢視自己錯題本中「文法錯」多還是「單字/看懂題意錯」多', '完成 1 回綜合閱讀與文法練習'],
+                    reviewPoints: ['閱讀題遇到推論題，答案一定有「文章線索」支持，不要憑空想像過度延伸', '選項中出現過於絕對的字眼（如 always, never, only）時要特別小心核對原文'],
+                    pitfall: {
+                        myth: '整篇文章每個字都要看懂才能選出正確答案。',
+                        truth: '會考閱讀講求策略與定位，先抓題目關鍵字回文找線索，比逐字硬翻更省時且準確。'
+                    },
+                    bridgeNote: '九下實戰整合能穩住會考英語等級，升上高中後學測與統測的閱讀測驗與篇章結構會更重視邏輯連貫。',
+                    recallPrompt: '不看提示，說出：(1) 看到 However 代表什麼語意轉折？(2) 閱讀推論題要靠什麼作答？(3) 你最常錯的文法是哪一項？'
+                },
+
+                // 數學
+                {
+                    id: 'math-7a-1', semester: '7A', subject: '數學',
+                    title: '整數的運算、指數律與科學記號',
+                    examTag: '會考基礎・計算根基',
+                    warmup: {
+                        q: '算式 (-2)³ 與 -2³ 哪一個結果是負的？為什麼？',
+                        hint: '括號決定次方作用在誰身上。'
+                    },
+                    previewConcept: '七上第一步是正負數加減乘除、指數與科學記號。把正負號規則與次方定義算準，後面代數與方程式才不會一直卡在計算失誤。',
+                    keyTerms: ['絕對值與數線距離', '指數律（同底相乘指數相加、次方的次方相乘）', '科學記號 a × 10ⁿ（1 ≤ a < 10，n 為整數）'],
+                    preChecklist: ['複習正負數乘除「同號得正、異號得負」', '分清楚 (-3)² 與 -3² 的差別', '練習把大數與小數改寫成科學記號'],
+                    reviewPoints: ['科學記號前面的數字 a 一定要滿足「1 ≤ a < 10」，例如 0.4 × 10⁵ 要調整成 4 × 10⁴', '沒有括號的連乘除要由左而右依序計算，不可隨意加括號改變順序'],
+                    pitfall: {
+                        myth: '15 × 10⁻⁷ 已經是科學記號了。',
+                        truth: '15 大於 10，不符合 1 ≤ a < 10 的規範，正確寫法應為 1.5 × 10⁻⁶。'
+                    },
+                    bridgeNote: '科學記號與指數運算在自然科（奈米、光年、莫耳數）與高中數學指對數都會反覆用到。',
+                    recallPrompt: '不看筆記，說出：(1) 科學記號係數範圍？(2) (a²)³ 等於 a 的幾次方？(3) 數線上兩點距離怎麼算？'
+                },
+                {
+                    id: 'math-7b-1', semester: '7B', subject: '數學',
+                    title: '二元一次方程式、直角坐標與比例式',
+                    examTag: '會考常考・圖形與應用',
+                    warmup: {
+                        q: '在直角坐標平面上，點 ( -3, 4 ) 落在第幾象限？',
+                        hint: 'x 坐標負、y 坐標正，畫個十字坐標軸比比看。'
+                    },
+                    previewConcept: '七下把代數算式畫成「直線圖形」，並學會用比例式解決生活分配與相似縮放問題。',
+                    keyTerms: ['二元一次聯立方程式（代入消去法、加減消去法）', '直角坐標平面四象限與線性函數圖形', '比例式內項乘積等於外項乘積'],
+                    preChecklist: ['先看題目給了幾個未知數與幾個條件', '練習把文字敘述翻成代數式', '畫出簡單直線方程式的兩個交點'],
+                    reviewPoints: ['解比例式 a : b = c : d 時，記得 ad = bc（前提是比值有意義）', '坐標平面上的點要看清楚「先橫坐標 x，再縱坐標 y」'],
+                    pitfall: {
+                        myth: '把坐標 (2, 5) 看成 x = 5、y = 2。',
+                        truth: '坐標順序永遠是「前 x 後 y」，(2, 5) 表示水平移動 2、鉛直移動 5。'
+                    },
+                    bridgeNote: '坐標與函數觀念是八年級一次函數、九年級二次函數以及高中數學函數單元的起點。',
+                    recallPrompt: '不看提示，說出：(1) 比例式外項乘積與內項乘積的關係？(2) 四個象限正負號怎麼記？(3) 消去法的第一步是什麼？'
+                },
+                {
+                    id: 'math-8a-1', semester: '8A', subject: '數學',
+                    title: '乘法公式、多項式、平方根與畢氏定理',
+                    examTag: '會考核心・幾何與代數',
+                    warmup: {
+                        q: '直角三角形兩股長 6 和 8，斜邊長是多少？',
+                        hint: '3-4-5 的 2 倍放大版。'
+                    },
+                    previewConcept: '八上是國中數學重要轉折：乘法公式與因式分解練熟計算速度，平方根與畢氏定理則把代數算式接上直角三角形的邊長關係。',
+                    keyTerms: ['和平方、差平方、平方差公式與因式分解', '算術平方根與根式化簡（√a² = |a|）', '畢氏定理：直角三角形兩股平方和等於斜邊平方（a² + b² = c²）'],
+                    preChecklist: ['熟背常見畢氏數組（3,4,5；5,12,13；7,24,25；8,15,17）', '練習展開 (a+b)² 與 (a-b)(a+b)', '檢視根號內是否還能提出平方數'],
+                    reviewPoints: ['√(x²) 不一定等於 x，當 x < 0 時，√(x²) = -x（一定要正數）', '使用畢氏定理前，先確認哪一邊是「斜邊（90° 角對的那一邊）」'],
+                    pitfall: {
+                        myth: '(a + b)² = a² + b²。',
+                        truth: '漏掉中間項 2ab！正確展開是 a² + 2ab + b²。'
+                    },
+                    bridgeNote: '畢氏定理與根式運算在九年級三角比概念、圓與幾何以及高中物理向量分解都天天會用到。',
+                    recallPrompt: '不看筆記，說出：(1) 平方差公式？(2) 常見兩組畢氏數組？(3) 為什麼 √((-5)²) 等於 5 而不是 -5？'
+                },
+                {
+                    id: 'math-8b-1', semester: '8B', subject: '數學',
+                    title: '等差數列與級數、幾何圖形與平行四邊形',
+                    examTag: '會考常考・推理證明',
+                    warmup: {
+                        q: '等差數列 3, 7, 11, 15... 的公差 d 是多少？',
+                        hint: '後項減前項。'
+                    },
+                    previewConcept: '八下前半看數列規律與級數求和，後半進入幾何推理：三角形全等條件、內外角與平行四邊形性質。',
+                    keyTerms: ['等差數列第 n 項 aₙ = a₁ + (n-1)d 與等差級數和', '三角形全等判別（SSS, SAS, ASA, AAS, RHS）', '平行四邊形對邊相等、對角相等、對角線互相平分'],
+                    preChecklist: ['先分清楚「數列（一排數字）」與「級數（把數字加起來）」', '整理三角形全等五種條件，特別注意 SSA 不一定全等', '畫出平行四邊形並標示對角線交點性質'],
+                    reviewPoints: ['求等差級數和時，先確認「項數 n」有幾個，不要把末項當成項數', '幾何證明要寫出對應頂點順序與全等理由'],
+                    pitfall: {
+                        myth: '看到兩個三角形有兩邊和其中一邊的對角對應相等（SSA），就判定全等。',
+                        truth: 'SSA 無法保證三角形全等，只有直角三角形的斜邊與一股（RHS）才成立。'
+                    },
+                    bridgeNote: '幾何邏輯推理是會考選擇題與非選題的重點，也是高中平面幾何與向量證明的核心訓練。',
+                    recallPrompt: '不看提示，說出：(1) 等差級數公式需要哪些條件？(2) 三角形全等條件有哪些？(3) 平行四邊形對角線有什麼性質？'
+                },
+                {
+                    id: 'math-9a-1', semester: '9A', subject: '數學',
+                    title: '相似形、圓形性質與幾何三心（外心、內心、重心）',
+                    examTag: '會考高分關鍵・幾何壓軸',
+                    warmup: {
+                        q: '兩個相似三角形，若邊長比是 1 : 3，面積比是多少？',
+                        hint: '面積是二維的，要把邊長比平方。'
+                    },
+                    previewConcept: '九上幾何是會考拿高分的關鍵：相似形把比例與角度串起來，圓形性質與外心、內心、重心則考驗觀念精準度。',
+                    keyTerms: ['相似三角形判別（AA, SAS, SSS）與邊長比/面積比/體積比', '圓心角、圓周角、弦切角與圓內接四邊形對角互補', '外心（外接圓圓心、三邊中垂線交點）、內心（內切圓圓心、三內角角平分線交點）、重心（三中線交點、2:1）'],
+                    preChecklist: ['把外心、內心、重心的定義與性質做成 3 欄比較表', '練習在圓形圖中找「同弧所對的圓周角相等」', '計算相似圖形的面積比與體積比'],
+                    reviewPoints: ['直角三角形的外心在斜邊中點（外接圓半徑 R = 斜邊/2）；內切圓半徑 r = (兩股和 - 斜邊)/2', '相似圖形「對應角相等、對應邊成比例」，面積比是邊長比的平方'],
+                    pitfall: {
+                        myth: '兩個三角形相似，面積比也等於邊長比。',
+                        truth: '邊長比是 k，面積比是 k²，體積比才是 k³。'
+                    },
+                    bridgeNote: '相似形與圓形幾何是會考常見大魔王，也是高中三角函數、圓與直線以及立體幾何的先備知識。',
+                    recallPrompt: '不看筆記，說出：(1) 外心與內心各到什麼等距？(2) 重心把中線分成幾比幾？(3) 邊長比 2:5 時面積比是多少？'
+                },
+                {
+                    id: 'math-9b-1', semester: '9B', subject: '數學',
+                    title: '二次函數、立體幾何與統計機率整合',
+                    examTag: '會考衝刺・函數與圖表',
+                    warmup: {
+                        q: '二次函數 y = a(x - h)² + k 的圖形是拋物線，a > 0 時開口向上還是向下？',
+                        hint: '開口向上像個笑臉（U 字形），正數代表正向微笑。'
+                    },
+                    previewConcept: '九下把拋物線二次函數、柱體/錐體表面積與體積，以及盒狀圖、百分位數與機率做最後整合。',
+                    keyTerms: ['二次函數頂點、對稱軸與開口方向', '柱體與錐體體積/表面積', '四分位數、盒狀圖與古典機率'],
+                    preChecklist: ['看懂盒狀圖的最小值、Q1、中位數、Q3、最大值各代表多少資料比例', '練習從二次函數頂點式找出極值', '回顧過去錯題本中的數學錯題'],
+                    reviewPoints: ['盒狀圖中，箱子本身包含約 50% 的資料（Q1 到 Q3），但箱子寬度窄不代表資料少，而是代表分佈較集中', '算機率時務必先列出「全部等可能發生的結果數」'],
+                    pitfall: {
+                        myth: '盒狀圖中哪一段比較長，那一段的資料筆數就比較多。',
+                        truth: '四分位數把資料分成四等份，每一段大約各占 25% 筆數；長度長代表這 25% 的資料分佈比較分散。'
+                    },
+                    bridgeNote: '二次函數與統計圖表判讀是會考必考重點，也是高中數學多項式函數與數據分析的直接銜接。',
+                    recallPrompt: '不看提示，說出：(1) 盒狀圖箱子區間約占幾%資料？(2) 二次函數頂點式怎麼看頂點？(3) 機率值範圍介於哪兩個數之間？'
+                },
+
+                // 自然
+                {
+                    id: 'sci-7a-1', semester: '7A', subject: '自然',
+                    title: '【生物】生命特性、顯微鏡觀察與細胞構造',
+                    examTag: '會考基礎・生物起點',
+                    warmup: {
+                        q: '用複式顯微鏡觀察洋蔥表皮細胞時，若視野偏左上方，玻片應該往哪邊移才能讓目標置中？',
+                        hint: '複式顯微鏡成像上下顛倒、左右相反。'
+                    },
+                    previewConcept: '七上生物從「什麼是生命」與「細胞」出發。重點在於區分動植物細胞構造，以及顯微鏡操作與倍率計算。',
+                    keyTerms: ['細胞學說與動、植物細胞構造（細胞壁、葉綠體、粒線體、液胞）', '複式顯微鏡與解剖顯微鏡操作差異', '物質進出細胞方式（擴散作用、滲透作用）'],
+                    preChecklist: ['列出動物細胞與植物細胞「各自獨有」的構造', '練習計算總放大倍率（目鏡倍率 × 物鏡倍率）', '思考把紅血球放進純水與濃食鹽水會發生什麼變化'],
+                    reviewPoints: ['植物細胞有「細胞壁」與「葉綠體」，動物細胞沒有；但動植物細胞都有「細胞膜、細胞質、細胞核、粒線體」', '放大倍率變大時，看到的細胞變大、數目變少、視野變暗'],
+                    pitfall: {
+                        myth: '植物細胞不需要粒線體，因為它有葉綠體可以製造養分。',
+                        truth: '葉綠體行光合作用製造葡萄糖，但植物活細胞仍需透過「粒線體」進行呼吸作用釋放能量供生命活動使用。'
+                    },
+                    bridgeNote: '細胞構造、代謝與物質運輸是會考生物核心，也是高中生物細胞與遺傳單元的基礎。',
+                    recallPrompt: '不看筆記，說出：(1) 植物細胞比動物細胞多哪兩個重要構造？(2) 複式顯微鏡成像有什麼特性？(3) 擴散作用的方向是什麼？'
+                },
+                {
+                    id: 'sci-7b-1', semester: '7B', subject: '自然',
+                    title: '【生物】營養消化、植物運輸、人體循環與恆定',
+                    examTag: '會考常考・人體系統整合',
+                    warmup: {
+                        q: '肺靜脈流的是充氧血還是缺氧血？',
+                        hint: '先想這條血管從哪裡來、往哪裡去（從肺部回左心房）。'
+                    },
+                    previewConcept: '七下把生物體拆成各個「系統」：消化、呼吸、循環、排泄、神經與內分泌，最後整合成「恆定性」。',
+                    keyTerms: ['酵素專一性與養分吸收（小腸絨毛）', '木質部（水分與礦物質向上）與韌皮部（養分雙向運輸）', '心臟四腔室、體循環/肺循環與血糖、體溫調節'],
+                    preChecklist: ['畫出心臟四腔室與進出血管的簡圖', '區分木質部與韌皮部的運輸方向與細胞特性', '整理神經傳導與內分泌激素傳遞的差異'],
+                    reviewPoints: ['「動脈＝離開心臟的血管」、「靜脈＝流回心臟的血管」；肺動脈流缺氧血、肺靜脈流充氧血', '酵素由蛋白質組成，在最適溫度與酸鹼度下活性最高，高溫會使酵素失去活性'],
+                    pitfall: {
+                        myth: '靜脈裡面的血液一定是缺氧血。',
+                        truth: '肺靜脈把肺部充氧後的血液送回左心房，因此肺靜脈是充氧血。'
+                    },
+                    bridgeNote: '人體循環、恆定與植物運輸是會考生物最高頻考點，高中選修生物也會深入探討。',
+                    recallPrompt: '不看提示，說出：(1) 肺靜脈內是什麼血？(2) 木質部與韌皮部運輸方向有何不同？(3) 血糖過高時胰島素會怎麼調節？'
+                },
+                {
+                    id: 'sci-8a-1', semester: '8A', subject: '自然',
+                    title: '【理化】測量、物質三態、水溶液與化學反應',
+                    examTag: '會考基礎・理化計算與實驗',
+                    warmup: {
+                        q: '質量守恆定律在什麼情況下，反應後秤得的總質量看起來可能會變少？',
+                        hint: '想想看，如果反應產生了氣體且跑到大氣中呢？'
+                    },
+                    previewConcept: '八上理化從測量與密度開始，進入物質組成、原子分子與化學反應。關鍵在於看懂「微粒觀點」與「實驗變因控制」。',
+                    keyTerms: ['密度 D = M / V 與浮沉判斷', '純物質與混合物、物理變化與化學變化', '質量守恆、原子說與化學計量基本概念'],
+                    preChecklist: ['分辨哪些現象是「有新物質產生」的化學變化', '練習寫出常見實驗的操縱變因、應變變因與控制變因', '換算常見單位（g/cm³、mL、℃）'],
+                    reviewPoints: ['化學反應前後「原子的種類與數目」不變，因此總質量守恆（若有氣體逸出需在密閉系統或連同氣體一起考量）', '水溶液的溶解度受溫度影響，氣體溶解度通常隨溫度升高而降低'],
+                    pitfall: {
+                        myth: '冰塊融化成水、乾冰昇華是化學變化。',
+                        truth: '只是狀態改變（固態→液態或氣態），物質本身還是水或二氧化碳，屬於「物理變化」。'
+                    },
+                    bridgeNote: '化學反應、莫耳與實驗探究是會考理化核心，也是高中化學與物理的入門基礎。',
+                    recallPrompt: '不看筆記，說出：(1) 物理變化與化學變化最大的差別？(2) 質量守恆時什麼東西不會變？(3) 操縱變因是什麼？'
+                },
+                {
+                    id: 'sci-8b-1', semester: '8B', subject: '自然',
+                    title: '【理化】氧化還原、酸鹼鹽、力學、壓力與浮力',
+                    examTag: '會考大魔王・力學與浮力',
+                    warmup: {
+                        q: '一塊木頭浮在水面上，它受到的浮力跟它的重量相比，誰比較大？',
+                        hint: '物體靜止浮在水面上，合力為零。'
+                    },
+                    previewConcept: '八下前半是化學的氧化還原與酸鹼鹽，後半進入物理力學核心：力與運動、摩擦力、壓力與阿基米德浮力。',
+                    keyTerms: ['氧化與還原（得氧為氧化、失氧為還原）、酸鹼指示劑與中和反應', '牛頓第一運動定律（慣性）與力平衡', '液體壓力 P = h × d 與浮力（浮體 B = W；沉體 B = 排開液重）'],
+                    preChecklist: ['先判斷物體在水裡是「浮體」還是「沉體」，再選浮力算法', '整理石蕊試紙、酚酞、廣用試紙在酸鹼下的顏色變化', '釐清靜摩擦力與動摩擦力的大小變化'],
+                    reviewPoints: ['浮體所受浮力等於物體本身的重量，即使改放到密度更大的液體中，浮體的浮力仍等於物重（只是沒入體積變小）', '液體內部同一深度向各方向的壓力相等，大小只與「液體深度 h」及「液體密度 d」有關，與容器形狀無關'],
+                    pitfall: {
+                        myth: '把浮在水面上的木塊改放進鹽水，因為鹽水密度大，所以木塊受的浮力變大。',
+                        truth: '木塊在純水與鹽水中都是「浮體」，浮力都等於木塊重量（保持不變），只是浮出液面的部分變多。'
+                    },
+                    bridgeNote: '浮力、壓力與牛頓力學是會考理化與高中物理必修最關鍵的基礎單元。',
+                    recallPrompt: '不看筆記，說出：(1) 浮體浮力等於什麼？(2) 液體壓力跟哪兩個因素有關？(3) 酸鹼中和一定會產生什麼物質？'
+                },
+                {
+                    id: 'sci-9a-1', semester: '9A', subject: '自然',
+                    title: '【理化與地科】電學、磁與電磁感應、岩石與板塊',
+                    examTag: '會考必考・電路與板塊構造',
+                    warmup: {
+                        q: '家裡的電器插座通常是串聯還是並聯？為什麼？',
+                        hint: '想想看，關掉客廳電燈，冰箱會不會跟著斷電？'
+                    },
+                    previewConcept: '九上把物理的「電與磁」和地球科學的「地質與板塊」結合。電路要看串並聯特性，板塊要看台灣所處的構造位置。',
+                    keyTerms: ['串聯與並聯電路的電流、電壓、電阻與電功率 P = IV = V²/R', '電流磁效應、載流導線在磁場受力與電磁感應', '台灣位於歐亞板塊與菲律賓海板塊交界、火成岩/沉積岩/變質岩'],
+                    preChecklist: ['分清楚串聯（電流處處相等、分壓）與並聯（各支路電壓相等、分流）', '練習用右手定則判斷磁場與電流方向', '記住台灣本島火山岩多為安山岩，澎湖多玄武岩'],
+                    reviewPoints: ['電器接在固定電壓（如 110V）下，電阻 R 不變時，P = V²/R，電壓減半功率會變成 1/4', '台灣因歐亞板塊與菲律賓海板塊擠壓碰撞，形成高山與頻繁地震，花東縱谷是重要地質分界'],
+                    pitfall: {
+                        myth: '電器電壓減半，消耗的電功率也只減半。',
+                        truth: '由 P = V²/R 可知，電壓變為 1/2 時，電功率會變成 (1/2)² = 1/4。'
+                    },
+                    bridgeNote: '電路功率與板塊構造是會考自然高分關鍵，也是高中物理電學與高中地球科學的核心單元。',
+                    recallPrompt: '不看筆記，說出：(1) 並聯電路各支路電壓有什麼特性？(2) 台灣是哪兩個板塊碰撞？(3) 電磁感應產生電流需要什麼條件？'
+                },
+                {
+                    id: 'sci-9b-1', semester: '9B', subject: '自然',
+                    title: '【地科與自然總複習】天氣變化、天文日月地與探究實作',
+                    examTag: '會考衝刺・圖表與實驗推理',
+                    warmup: {
+                        q: '鋒面通過時，冷鋒與暖鋒帶來的降雨型態與氣溫變化有何不同？',
+                        hint: '冷鋒來得快、雨勢急短；暖鋒推著暖空氣爬升，多為連續性綿綿細雨。'
+                    },
+                    previewConcept: '九下自然整合大氣天氣、天文日月地與跨科探究實作。會考常考氣象圖判讀、日地月相對位置與實驗數據分析。',
+                    keyTerms: ['高低氣壓環流、季風與冷暖鋒面', '月相盈虧、日食/月食與四季成因（地軸傾斜 23.5° + 公轉）', '實驗設計、變因控制與圖表趨勢判讀'],
+                    preChecklist: ['看懂地面天氣圖上的等壓線與冷鋒/暖鋒符號', '釐清四季成因主要是「地球公轉＋地軸傾斜」，不是日地距離遠近', '回顧自然科錯題本中的實驗與圖表題'],
+                    reviewPoints: ['北半球高氣壓中心氣流「順時鐘方向向外流出」，中心天氣多晴朗；低氣壓中心氣流「逆時鐘方向向內流入」，易有上升氣流與降雨', '月食發生在農曆十五（望）前後，且日、地、月連成一線、地球居中'],
+                    pitfall: {
+                        myth: '夏天比較熱是因為地球公轉剛好離太陽最近。',
+                        truth: '北半球夏天時地球其實在遠日點附近，夏天炎熱主要是因為「地軸傾斜使陽光直射角度較大、日照時間長」。'
+                    },
+                    bridgeNote: '氣象圖、天文與探究實作是會考自然決勝點，也是高中學測自然科跨科整合與閱讀圖表的核心。',
+                    recallPrompt: '不看提示，說出：(1) 四季變化的主因是什麼？(2) 冷鋒過境前後氣溫如何變化？(3) 實驗題怎麼判斷結論有沒有被數據支持？'
+                },
+
+                // 社會
+                {
+                    id: 'soc-7a-1', semester: '7A', subject: '社會',
+                    title: '【歷地公】台灣史前至清領、台灣地理環境與人權法治',
+                    examTag: '會考基礎・台灣主題整合',
+                    warmup: {
+                        q: '1860 年代台灣開港通商後，北部山區最主要的兩項出口物產是什麼？',
+                        hint: '跟大稻埕貿易興起有關，北部丘陵適合種植的作物。'
+                    },
+                    previewConcept: '七上社會以「台灣」為主軸，把台灣的地形氣候、歷史演變與民主法治串在一起。學會看地圖、抓年代因果與權利義務。',
+                    keyTerms: ['台灣地形五大分區、季風氣候與河川特性', '荷西、明鄭、清領時期治理與開港通商', '基本人權、法律位階與權利救濟'],
+                    preChecklist: ['先看台灣地形圖與雨量分布圖，連結產業與聚落位置', '把清領時期重要事件排成時間軸', '分出「憲法保障權利」與「法律規定」的關係'],
+                    reviewPoints: ['開港通商後台灣出口主力為茶、糖、樟腦，北部以茶葉、樟腦為主，南部以蔗糖為主', '人民權利受侵害時，可依不同情況尋求陳情、訴願、行政訴訟或民事/刑事救濟'],
+                    pitfall: {
+                        myth: '只要是人民的自由，在任何情況下都不能受到限制。',
+                        truth: '依憲法第 23 條，為防止妨礙他人自由、避免緊急危難、維持社會秩序或增進公共利益，必要時得以法律限制之。'
+                    },
+                    bridgeNote: '台灣史地與公民法治是會考社會高頻題型，高中歷史、地理、公民也會在此基礎上深化脈絡。',
+                    recallPrompt: '不看筆記，說出：(1) 台灣開港通商後北部主要出口物產？(2) 憲法第 23 條限制人權的四大理由？(3) 台灣西南部平原為何適合發展農業？'
+                },
+                {
+                    id: 'soc-7b-1', semester: '7B', subject: '社會',
+                    title: '【歷地公】日治至戰後台灣、人口與產業變遷、政府體制',
+                    examTag: '會考常考・台灣轉型脈絡',
+                    warmup: {
+                        q: '台灣進入高齡少子化社會後，對勞動力與社會福利會帶來什麼影響？',
+                        hint: '青壯年人口比例下降，扶養比可能上升。'
+                    },
+                    previewConcept: '七下延續台灣發展，探討日治時期現代化建設與殖民統治、戰後政治與經濟轉型、人口結構與中央/地方政府分工。',
+                    keyTerms: ['日治時期基礎建設、皇民化運動與戰後土地改革、經濟起飛', '人口金字塔、都市化與產業結構（一級、二級、三級）', '中央政府五院分工、地方自治與選舉罷免創制複決'],
+                    preChecklist: ['比較日治時期「前期重農業/基礎建設」與「後期戰時動員」的差異', '看懂人口金字塔形狀代表的意義', '區分中央與地方權限（如國防外交 vs 地方自治事項）'],
+                    reviewPoints: ['人口老化與少子化會使扶養比改變、勞動力減少，政府需調整長照、育兒與退休制度', '公民投票與選舉罷免是人民參與公共事務的重要途徑'],
+                    pitfall: {
+                        myth: '立法院可以自己制定法律，同時也負責審判案件。',
+                        truth: '我國採權力分立制，立法院負責立法與預算審議，審判權屬於司法院。'
+                    },
+                    bridgeNote: '戰後台灣轉型、人口與政府體制是會考常考題，也是高中公民與歷史的重要背景。',
+                    recallPrompt: '不看提示，說出：(1) 少子高齡化會帶來哪些挑戰？(2) 立法院與司法院職權有何不同？(3) 台灣經濟轉型的大方向是什麼？'
+                },
+                {
+                    id: 'soc-8a-1', semester: '8A', subject: '社會',
+                    title: '【歷地公】中國史前至明清、中國地理分区與經濟生活',
+                    examTag: '會考重點・機會成本與區域比較',
+                    warmup: {
+                        q: '假設你有 200 元，可以買一杯珍奶（60元）或一份雞排（80元），選了雞排，機會成本是多少？',
+                        hint: '機會成本是「被放棄選項中價值最高的那一個」。'
+                    },
+                    previewConcept: '八上進入中國歷史朝代演變、中國地理環境與經濟學基本概念。重點在於「比較差異」與「看懂經濟選擇的代價」。',
+                    keyTerms: ['中國歷史朝代制度演變與中外交流', '秦嶺-淮河一線南北地理差異與季風氣候', '稀少性、機會成本、供需法則與市場價格變動'],
+                    preChecklist: ['用一條線畫出秦嶺-淮河，寫出南北在氣候與主食上的差異', '練習算機會成本：記得只取「被放棄選項中最高價值」', '觀察生活中某樣商品漲價或跌價時，供需如何變化'],
+                    reviewPoints: ['機會成本是「放棄的最愛（最高價值選項）」，不是把所有放棄的選項加總', '當某商品價格上升時，通常供給量增加、需求量減少（其他條件不變下）'],
+                    pitfall: {
+                        myth: '放棄了 A（價值 100 元）和 B（價值 70 元），機會成本就是 170 元。',
+                        truth: '因為只能選一個，最大的代價是沒選到的最高價值（100 元），不是兩者相加。'
+                    },
+                    bridgeNote: '機會成本與供需觀念是會考公民必考，也是高中公民經濟學與學測/統測社會科的核心概念。',
+                    recallPrompt: '不看提示，說出：(1) 機會成本怎麼算？(2) 秦嶺-淮河一線有什麼地理意義？(3) 需求增加在一般情況下會讓價格怎麼變？'
+                },
+                {
+                    id: 'soc-8b-1', semester: '8B', subject: '社會',
+                    title: '【歷地公】近代中國變革、中國區域發展與法律/公共議題',
+                    examTag: '會考常考・制度與權利義務',
+                    warmup: {
+                        q: '民法上的「完全行為能力」與刑法上的「責任年齡」門檻一樣嗎？',
+                        hint: '不同法律針對不同目的有不同年齡規定，不能混為一談。'
+                    },
+                    previewConcept: '八下探討近代中國面對列強衝擊的變革歷程、中國不同區域的發展特色，以及民法、刑法與行政法的生活應用。',
+                    keyTerms: ['晚清自強運動、維新變法、辛亥革命與五四運動', '中國沿海與內陸發展差異', '民法（契約/侵權）、刑法（犯罪/刑罰）與行政法'],
+                    preChecklist: ['列出晚清到民國初年重要變革的先後順序與目的', '分辨民事糾紛、刑事犯罪與行政處分（如罰單）的不同', '思考公共議題中不同利害關係人的立場'],
+                    reviewPoints: ['打人受傷涉及「傷害罪（刑法）」與「損害賠償（民法）」；闖紅燈開罰單屬於「行政法」範疇', '歷史事件要看「背景原因」與「造成的影響」，不要只背年份'],
+                    pitfall: {
+                        myth: '只要是犯錯被處罰，全部都是「刑法」在管。',
+                        truth: '行政違規（如交通違規、違反環保法規）多由行政機關裁罰，屬於行政法；刑法針對的是犯罪行為與刑罰。'
+                    },
+                    bridgeNote: '法律分類與近代史脈絡是會考社會常考題，也是高中公民與歷史的重要基礎。',
+                    recallPrompt: '不看提示，說出：(1) 民法、刑法、行政法各舉一個生活例子？(2) 自強運動與維新變法有何差異？(3) 公共議題討論時為何要聽多方意見？'
+                },
+                {
+                    id: 'soc-9a-1', semester: '9A', subject: '社會',
+                    title: '【歷地公】世界史（古文明至近代變革）、世界地理與全球化',
+                    examTag: '會考高分關鍵・氣候圖表與世界脈絡',
+                    warmup: {
+                        q: '地中海型氣候最大的特色是「夏乾冬雨」，常見哪兩種經濟作物？',
+                        hint: '想想南歐陽光充足但夏天少雨，耐旱果樹是什麼。'
+                    },
+                    previewConcept: '九上把視野放大到世界！從古文明、文藝復興、工業革命到世界氣候帶與全球化，會考非常喜歡考「氣候圖＋地圖＋歷史背景」跨科題。',
+                    keyTerms: ['世界主要氣候類型（熱帶雨林、季風、乾燥、溫帶海洋、地中海、寒帶）', '文藝復興、啟蒙運動、工業革命與世界大戰脈絡', '全球化、國際分工與永續發展（SDGs）'],
+                    preChecklist: ['練習看氣溫雨量圖，先看 7 月氣溫判斷南北半球，再看雨量分布', '整理文藝復興、科學革命與啟蒙運動的核心精神', '舉出一個全球化帶來的機會與挑戰'],
+                    reviewPoints: ['判讀氣候圖先看「最高溫在幾月」：7 月最高溫多在北半球，1 月最高溫多在南半球', '工業革命改變生產方式與都市化進程，也帶來環境與勞工議題'],
+                    pitfall: {
+                        myth: '看到 7 月氣溫高、雨量少，就一定是熱帶沙漠氣候。',
+                        truth: '若冬季溫和有雨、夏季乾燥少雨且盛產橄欖葡萄，很可能是「溫帶地中海型氣候」，需結合全年雨量與季節分配判斷。'
+                    },
+                    bridgeNote: '世界氣候判讀與世界史脈絡是會考社會拿高分的關鍵，也是高中學測社會科常見的跨科整合題型。',
+                    recallPrompt: '不看筆記，說出：(1) 氣候圖怎麼快速判斷南北半球？(2) 地中海型氣候夏乾冬雨的成因是什麼？(3) 工業革命對社會帶來什麼影響？'
+                },
+                {
+                    id: 'soc-9b-1', semester: '9B', subject: '社會',
+                    title: '【歷地公全冊整合】跨科素養題組與時事議題分析',
+                    examTag: '會考衝刺・跨科統整',
+                    warmup: {
+                        q: '遇到社會科跨科長文題（同時有圖表、歷史時間與公民法規），第一步該做什麼？',
+                        hint: '先看題目問的是哪一個面向（地理區位、歷史演變還是公民制度），再抓對應線索。'
+                    },
+                    previewConcept: '九下社會進入全冊整合與跨科素養實戰。重點在於把歷史時間感、地理空間感與公民制度觀念串聯起來。',
+                    keyTerms: ['跨科題組拆解（地＋史、地＋公、史＋公）', '圖表數據陷阱與題幹條件判讀', '會考錯題回顧與弱科補強'],
+                    preChecklist: ['挑 1 回歷屆社會科跨科題組練習，檢討自己哪一科最容易失分', '把容易混淆的地理氣候、歷史年代與公民概念整理成一張速查表', '複習錯題本中的社會科題目'],
+                    reviewPoints: ['社會科跨科題常常「答案藏在題幹最後一句或圖表附註裡」，務必把題幹與圖註完整讀完', '遇到比較型題目，先確認比較基準是否一致'],
+                    pitfall: {
+                        myth: '只看自己拿手的科目線索，忽略題目給的其他提示。',
+                        truth: '跨科題往往需要兩個以上線索交叉比對才能排除干擾選項，仔細讀完所有文字與圖表才是關鍵。'
+                    },
+                    bridgeNote: '跨科整合能力是會考社會衝刺的核心，也是高中學測與統測社會科應考的必備素養。',
+                    recallPrompt: '不看提示，說出：(1) 解社會跨科題的第一步是什麼？(2) 你目前社會科哪一科（歷/地/公）最需要加強？(3) 讀圖表最容易忽略哪個地方？'
+                }
+            ];
+
+            // =========================================================================
+            // 2. 嚴謹審核素養題庫（每題皆含：出處、難度、解題步驟、觀念糾正、記憶神助攻）
+            // =========================================================================
+            const DEFAULT_QUESTIONS = [
+                {
+                    id: 'q-math-1', grade: '7', subject: '數學', unitTitle: '整數的運算、指數律與科學記號',
+                    source: '112年國中教育會考 概念改編題', level: '會考常考',
+                    question: '已知 1 奈米（nm）等於 10⁻⁹ 公尺。某新型晶片製程的線寬為 3 奈米，若將 500 條此線寬的導線緊密並排，其總寬度以科學記號表示為多少公尺？',
+                    options: ['1.5 × 10⁻⁶ 公尺', '1.5 × 10⁻⁷ 公尺', '1.5 × 10⁻⁸ 公尺', '15 × 10⁻⁷ 公尺'],
+                    answer: 0,
+                    steps: '步驟1：1 奈米 = 10⁻⁹ 公尺，3 奈米導線寬度為 3 × 10⁻⁹ 公尺。\n步驟2：500 條並排總寬度 = 500 × (3 × 10⁻⁹) = 1500 × 10⁻⁹ 公尺。\n步驟3：將 1500 寫成科學記號為 1.5 × 10³。\n步驟4：合併次方：1.5 × 10³ × 10⁻⁹ = 1.5 × 10⁻⁶ 公尺。',
+                    conceptFix: '科學記號「a × 10ⁿ」中，a 必須滿足「1 ≤ a < 10」。15 × 10⁻⁷ 數值雖等於 1.5 × 10⁻⁶，但 15 ≥ 10，不符合科學記號格式。',
+                    memoryTip: {
+                        method: '諧音與畫面聯想法',
+                        tip: '「奈米」諧音像「奶米」——一粒小小的米放在掌心，科學記號前面一定要像「1 到 9 之間的單手捧米」，不能超過 10（兩隻手捧不住就不是標準格式啦）！'
+                    },
+                    explanation: '500 × (3 × 10⁻⁹) = 1.5 × 10⁻⁶ 公尺，故選 (A)。'
+                },
+                {
+                    id: 'q-math-2', grade: '8', subject: '數學', unitTitle: '乘法公式、多項式、平方根與畢氏定理',
+                    source: '113年國中教育會考 素養改編題', level: '會考常考',
+                    question: '一架長 2.5 公尺的梯子斜靠在垂直牆面上，此時梯腳距離牆角 0.7 公尺。若梯頂因滑動向下滑了 0.4 公尺，則梯腳會向外滑動多少公尺？',
+                    options: ['0.8 公尺', '1.3 公尺', '1.5 公尺', '2.0 公尺'],
+                    answer: 0,
+                    steps: '步驟1：原梯頂高度 = √(2.5² - 0.7²) = √(6.25 - 0.49) = √5.76 = 2.4 公尺。\n步驟2：梯頂下滑 0.4 公尺後，新高度 = 2.4 - 0.4 = 2.0 公尺。\n步驟3：梯長 2.5 公尺不變，新梯腳距牆 = √(2.5² - 2.0²) = √(6.25 - 4.00) = √2.25 = 1.5 公尺。\n步驟4：向外滑動距離 = 1.5 - 0.7 = 0.8 公尺。',
+                    conceptFix: '算出新梯腳距牆 1.5 公尺後，還要減去原本的 0.7 公尺才是「向外滑動的距離」，不能直接選 1.5。',
+                    memoryTip: {
+                        method: '口訣與數組聯想法',
+                        tip: '看到小數先放大 10 倍變整數：7、24、25 是一組畢氏數；3、4、5 也是畢氏數！算完記得看題目問「現在位置」還是「移動多少（新減舊）」。'
+                    },
+                    explanation: '梯腳從距離牆角 0.7m 移到 1.5m，向外滑動了 0.8m，故選 (A)。'
+                },
+                {
+                    id: 'q-math-3', grade: '9', subject: '數學', unitTitle: '相似形、圓形性質與幾何三心（外心、內心、重心）',
+                    source: '114年會考模擬精選題', level: '進階素養',
+                    question: '直角 △ABC 中，∠C = 90°，兩股長 AC = 6，BC = 8。若 O 為外心、I 為內心，則外接圓半徑 R 與內切圓半徑 r 的和（R + r）為何？',
+                    options: ['7', '8', '9', '10'],
+                    answer: 0,
+                    steps: '步驟1：由畢氏定理得斜邊 AB = √(6² + 8²) = 10。\n步驟2：直角三角形外心在斜邊中點，故外接圓半徑 R = 10 ÷ 2 = 5。\n步驟3：直角三角形內切圓半徑 r = (6 + 8 - 10) ÷ 2 = 4 ÷ 2 = 2。\n步驟4：R + r = 5 + 2 = 7。',
+                    conceptFix: '直角三角形「外心在斜邊中點」，所以 R = 斜邊 ÷ 2；內心到三邊等距，直角三角形內切圓半徑可用 (兩股和 - 斜邊) ÷ 2 快速求得。',
+                    memoryTip: {
+                        method: '對比反差法',
+                        tip: '「外心找斜邊一半（R = c/2）」，「內心股和減斜邊再除二（r = (a+b-c)/2）」。外心看頂點到圓周，內心看圓心到三邊！'
+                    },
+                    explanation: 'R = 5、r = 2，兩者相加為 7，故選 (A)。'
+                },
+                {
+                    id: 'q-sci-1', grade: '7', subject: '自然', unitTitle: '【生物】營養消化、植物運輸、人體循環與恆定',
+                    source: '112年國中教育會考 生物科改編題', level: '會考常考',
+                    question: '關於人體血液循環與血管的敘述，下列何者正確？',
+                    options: [
+                        '肺靜脈內流動的是富含氧氣的充氧血',
+                        '動脈管壁較薄且具有瓣膜，可防止血液逆流',
+                        '體循環的起點是右心室，終點是左心房',
+                        '微血管管壁由多層細胞組成，利於物質交換'
+                    ],
+                    answer: 0,
+                    steps: '步驟1：判斷血管名稱原則：「離開心臟」為動脈，「流回心臟」為靜脈。\n步驟2：血液在肺泡獲得氧氣後，經由「肺靜脈」流回左心房，因此肺靜脈是充氧血（A 正確）。\n步驟3：靜脈管壁較薄且有瓣膜，動脈管壁較厚且有彈性（B 錯誤）。\n步驟4：體循環起點是左心室，終點是右心房（C 錯誤）；微血管為單層細胞（D 錯誤）。',
+                    conceptFix: '「動靜脈」看的是血流方向相對於心臟，不是含氧量。肺靜脈雖然叫靜脈，但因為剛從肺部吸飽氧氣回到心臟，所以是充氧血。',
+                    memoryTip: {
+                        method: '諧音與口訣聯想法',
+                        tip: '「動離靜回」——動脈離開心臟、靜脈回到心臟。想像「肺」像一座新鮮氧氣站，從氧氣站回家的「肺靜脈」手上捧滿氧氣（充氧血）！'
+                    },
+                    explanation: '肺靜脈將肺部充氧血送回左心房，故選 (A)。'
+                },
+                {
+                    id: 'q-sci-2', grade: '8', subject: '自然', unitTitle: '【理化】氧化還原、酸鹼鹽、力學、壓力與浮力',
+                    source: '113年國中教育會考 理化科改編題', level: '會考常考',
+                    question: '將體積 200 cm³、密度 0.6 g/cm³ 的實心木塊，分別放入純水（密度 1.0 g/cm³）與飽和食鹽水（密度 1.2 g/cm³）中。木塊在這兩種液體中所受浮力大小比較為何？',
+                    options: [
+                        '兩者所受浮力相等，皆為 120 gw',
+                        '在食鹽水中所受浮力較大',
+                        '在純水中所受浮力較大',
+                        '在純水中為 200 gw，在食鹽水中為 240 gw'
+                    ],
+                    answer: 0,
+                    steps: '步驟1：木塊重量 = 體積 × 密度 = 200 cm³ × 0.6 g/cm³ = 120 g（即 120 gw）。\n步驟2：木塊密度 0.6 小於純水 1.0 與食鹽水 1.2，因此在兩者中皆為「浮體」。\n步驟3：浮體靜止時浮力等於物重，所以兩種液體中的浮力都是 120 gw。',
+                    conceptFix: '浮體算浮力直接看物重（B = W），液體密度變大只會讓木塊浮出水面更多（沒入體積變小），不會讓浮力變大。',
+                    memoryTip: {
+                        method: '畫面增強法',
+                        tip: '想像一艘小船穩穩浮在水面上，它就像個秤砣，托住它的浮力只要剛好跟它的「體重」打平就夠了！換成鹽水只是船身浮得更高，體重沒變、浮力就不變。'
+                    },
+                    explanation: '木塊在兩液體中皆為浮體，浮力皆等於木塊重量 120 gw，故選 (A)。'
+                },
+                {
+                    id: 'q-sci-3', grade: '9', subject: '自然', unitTitle: '【理化與地科】電學、磁與電磁感應、岩石與板塊',
+                    source: '114年會考自然素養模擬題', level: '進階素養',
+                    question: '某電熱水壺標示「110V、1100W」。若將此電熱水壺接在 55V 的電源上使用（電阻視為不變），則此時實際消耗的電功率為多少瓦特？',
+                    options: ['275 W', '550 W', '1100 W', '2200 W'],
+                    answer: 0,
+                    steps: '步驟1：由 P = V² / R 求電阻：R = 110² / 1100 = 12100 / 1100 = 11 Ω。\n步驟2：接在 55V 時，實際電功率 P’ = 55² / 11 = 3025 / 11 = 275 W。\n步驟3：亦可由比例速算：電壓變為 1/2，電阻不變，功率變為 (1/2)² = 1/4，1100 ÷ 4 = 275 W。',
+                    conceptFix: '電壓減半時，電流也會跟著減半（I = V/R），所以 P = IV 會變成原本的 1/2 × 1/2 = 1/4，不是減半而已。',
+                    memoryTip: {
+                        method: '平方放大聯想法',
+                        tip: '公式 P = V² / R 裡頭 V 帶著「2 次方」的放大鏡！電壓縮成 1/2，平方後就縮成 1/4（275W）。'
+                    },
+                    explanation: '電阻 11 Ω 不變，55V 下功率為 55² / 11 = 275 W，故選 (A)。'
+                },
+                {
+                    id: 'q-soc-1', grade: '7', subject: '社會', unitTitle: '【歷地公】台灣史前至清領、台灣地理環境與人權法治',
+                    source: '112年國中教育會考 社會科改編題', level: '會考常考',
+                    question: '1860 年代台灣開港通商後，北部山區最主要出口的兩項經濟作物為何？',
+                    options: ['茶葉與樟腦', '蔗糖與稻米', '鹿皮與硫磺', '鳳梨與香蕉'],
+                    answer: 0,
+                    steps: '步驟1：時間定位在 1860 年代清領開港通商後，北部大稻埕成為重要貿易集散地。\n步驟2：北部丘陵氣候涼爽濕潤，盛產茶葉與樟腦；南部平原高溫日照充足，則以蔗糖為主。',
+                    conceptFix: '清代開港通商後出口三大主力為茶、糖、樟腦，其中茶葉與樟腦集中於北部丘陵與山區，蔗糖在南部。',
+                    memoryTip: {
+                        method: '情境與地理聯想法',
+                        tip: '北部山區雲霧繚繞、茶香與樟腦香飄散在大稻埕；南部陽光普照大平原，最適合甘蔗製糖！'
+                    },
+                    explanation: '開港通商後北部山區主要出口茶葉與樟腦，故選 (A)。'
+                },
+                {
+                    id: 'q-soc-2', grade: '8', subject: '社會', unitTitle: '【歷地公】中國史前至明清、中國地理分区與經濟生活',
+                    source: '113年國中教育會考 公民科改編題', level: '會考常考',
+                    question: '小宇週末下午有空，面臨三種選擇：① 幫鄰居整理庭院賺 600 元；② 去圖書館看書（自我滿足價值 500 元）；③ 參加社團活動（自我滿足價值 400 元）。若小宇最後決定「去圖書館看書」，則機會成本是多少？',
+                    options: ['600 元', '1000 元', '500 元', '100 元'],
+                    answer: 0,
+                    steps: '步驟1：小宇選擇去圖書館看書，放棄了①（600元）與③（400元）。\n步驟2：機會成本是「被放棄選項中價值最高的那一個」，即 600 元與 400 元中的最大值 600 元。',
+                    conceptFix: '機會成本只算被放棄選項中「最高的那一項」，不可把多個放棄選項的價值相加。',
+                    memoryTip: {
+                        method: '故事聯想法',
+                        tip: '你只能分身一次，最捨不得放棄的那一個（600元）就是代價，不用把沒選到的全部加起來算帳！'
+                    },
+                    explanation: '放棄的選項中最高價值為 600 元，故選 (A)。'
+                },
+                {
+                    id: 'q-soc-3', grade: '9', subject: '社會', unitTitle: '【歷地公】世界史（古文明至近代變革）、世界地理與全球化',
+                    source: '114年會考社會跨科模擬題', level: '進階素養',
+                    question: '某地 7 月酷熱少雨，山坡種植耐旱的橄欖樹與葡萄；1 月受西風影響，氣候溫和濕潤。該地最可能位於下列何處？',
+                    options: ['南歐義大利半島', '西歐英國倫敦', '北歐挪威峽灣', '東歐波蘭平原'],
+                    answer: 0,
+                    steps: '步驟1：7 月炎熱、1 月溫和，位於北半球。\n步驟2：「夏乾冬雨」且盛產橄欖、葡萄，是典型的溫帶地中海型氣候，分布在南歐地中海沿岸（如義大利、希臘）。',
+                    conceptFix: '溫帶地中海型氣候特徵為「夏季乾燥、冬季多雨」，與台灣季風氣候的「夏雨冬乾」相反。',
+                    memoryTip: {
+                        method: '諧音與畫面聯想法',
+                        tip: '「地中海」夏天像「地」板被烤乾（夏乾），冬天海風吹來下雨（冬雨），橄欖與葡萄就在陽光海岸長大！'
+                    },
+                    explanation: '夏乾冬雨且盛產橄欖、葡萄為地中海型氣候特徵，南歐義大利半島符合，故選 (A)。'
+                },
+                {
+                    id: 'q-chi-1', grade: '8', subject: '國文', unitTitle: '經典文言文選讀、詞曲流變與應用文',
+                    source: '112年國中教育會考 國文科改編題', level: '會考常考',
+                    question: '陳醫師的診所新開幕，親友送花籃祝賀。下列哪一則題辭最適合？',
+                    options: ['杏林春暖', '杏壇之光', '桃李芬芳', '昌明文化'],
+                    answer: 0,
+                    steps: '步驟1：「杏林」典出三國名醫董奉治病不收錢、令重病者種杏五株、輕病種一株，後世以杏林代稱醫界。\n步驟2：「杏壇」指教育界；「桃李芬芳」多祝賀師長或學校；「昌明文化」多用於出版或文化事業。',
+                    conceptFix: '「杏林」指醫學界，「杏壇」指教育界，一字之差代表不同領域。',
+                    memoryTip: {
+                        method: '字形聯想與諧音法',
+                        tip: '「杏林」有「木」字旁，像醫者仁心種出一片樹「林」；「杏壇」有「土」字旁，像老師站在講「壇」上教書！'
+                    },
+                    explanation: '「杏林春暖」用於祝賀醫界診所開幕，故選 (A)。'
+                },
+                {
+                    id: 'q-eng-1', grade: '9', subject: '英語', unitTitle: '現在完成式、被動語態與關係代名詞',
+                    source: '113年國中教育會考 英語科改編題', level: '會考常考',
+                    question: 'Look at the watch on the desk! It ______ by my uncle in Japan last month, and I ______ it every day since I got it.',
+                    options: [
+                        'was bought; have worn',
+                        'bought; wore',
+                        'was bought; wore',
+                        'has been bought; have worn'
+                    ],
+                    answer: 0,
+                    steps: '步驟1：第一格主詞 It（手錶）是被叔叔買，且有明確過去時間 last month，用過去被動語態 was bought。\n步驟2：第二格有 since I got it，表示從過去持續到現在的動作，用現在完成式 have worn。',
+                    conceptFix: '有明確過去時間點用過去簡單式，不用現在完成式；看到 since 搭配從過去延續至今的狀況，常用現在完成式。',
+                    memoryTip: {
+                        method: '時間線畫面法',
+                        tip: '「last month」像過去時間軸上的一個定點（was bought）；「since ...」像一條從過去畫到今天的箭頭（have worn）。'
+                    },
+                    explanation: '第一格為 was bought，第二格為 have worn，故選 (A)。'
+                }
+            ];
+
+            // =========================================================================
+            // 3. 科學學習與記憶方法庫（含諧音、圖像增強、口訣、故事、對比、拆解、情境等）
+            // =========================================================================
+            const STUDY_METHODS_DB = [
+                {
+                    id: 'phonetic-image',
+                    name: '諧音聯想 ＋ 圖像增強法',
+                    category: '記憶神助攻',
+                    badge: '專治難背名詞・生動畫面加倍',
+                    tagline: '「把抽象或冷冰冰的知識，變成腦海裡有顏色、有動作的誇張畫面，大腦最容易記住！」',
+                    steps: [
+                        '先抓出要記的詞彙或公式（例如：地軸傾斜 23.5 度、浮體浮力等於物重）。',
+                        '找一個發音相近或畫面感強的聯想，並在腦中把畫面放大、加上動作與聲音。',
+                        '閉上眼睛回放 3 秒畫面，再用自己的話講出原本的正確觀念，避免只記諧音卻忘了考點。'
+                    ],
+                    bestFor: '地理氣候與板塊、生物專有名詞、歷史年代與事件、理化公式條件。'
+                },
+                {
+                    id: 'feynman',
+                    name: '費曼學習法（Feynman Technique）',
+                    category: '深度理解',
+                    badge: '理科與觀念神技・抓出真盲點',
+                    tagline: '「如果你無法用簡單的話把觀念講清楚，代表你還沒真正弄懂。」',
+                    steps: [
+                        '寫下今天要搞懂的主題（例如：為什麼電壓減半功率變 1/4？）。',
+                        '用白話、生活例子對自己或同學講解一遍，避開艱深術語。',
+                        '卡住或講不順的地方，就是你的盲點，立刻回頭看課本與解題步驟補齊。'
+                    ],
+                    bestFor: '數學幾何與函數、理化電學與力學、公民經濟學觀念。'
+                },
+                {
+                    id: 'active-recall',
+                    name: '主動回憶 ＋ 不看提示說 3 句話',
+                    category: '高效複習',
+                    badge: '對抗「看懂假象」・考前衝刺必備',
+                    tagline: '「蓋上課本逼大腦自己提取記憶，比一直劃重點、重讀課本有效得多！」',
+                    steps: [
+                        '讀完一個段落後立刻合上課本，不偷看提示。',
+                        '在心裡或白紙上說出這段最重要的 3 句話或關鍵步驟。',
+                        '打開課本核對漏掉哪裡，把沒想起來的地方標記起來再練一次。'
+                    ],
+                    bestFor: '國文閱讀與修辭、英文單字與句型、社會科歷史因果與法規。'
+                },
+                {
+                    id: 'spaced-repetition',
+                    name: '間隔重複 ＋ 黃金三連對法',
+                    category: '長效記憶',
+                    badge: '對抗遺忘曲線・錯題清倉必用',
+                    tagline: '「在快要忘記的時候再複習一次，記憶會從短期變成長期。」',
+                    steps: [
+                        '錯題不要只看一眼詳解就關掉，隔天或幾天後再重做一次。',
+                        '運用「三連對」機制：同一道錯題連續答對 3 次，才算真正穩固。',
+                        '若某題卡太久，可先用同觀念題或拆解步驟穩住信心再挑戰。'
+                    ],
+                    bestFor: '錯題本消滅、易錯文法與計算題、考前兩週總複習。'
+                },
+                {
+                    id: 'interleaving',
+                    name: '交錯練習法（Interleaving）',
+                    category: '實戰應考',
+                    badge: '會考跨單元整合・訓練選工具能力',
+                    tagline: '「大考考卷不會寫『請用第 3 章公式』，平時混著練才能練出判斷力。」',
+                    steps: [
+                        '一次練習混合不同單元或不同科目的題目（例如本平台的 10 題綜合過關挑戰）。',
+                        '每做一題先花 5 秒問自己：「這題考什麼觀念？有哪些陷阱條件？」',
+                        '答錯時先判斷是「觀念迷思」、「審題看錯」還是「計算失誤」。'
+                    ],
+                    bestFor: '國三會考模擬衝刺、跨章節綜合題、時間分配訓練。'
+                },
+                {
+                    id: 'contrast-pair',
+                    name: '對比反差 ＋ 口訣韻律法',
+                    category: '記憶神助攻',
+                    badge: '破解易混淆雙胞胎・考場不踩雷',
+                    tagline: '「容易搞混的觀念放在一起比一比，找出關鍵差異，考場上就不會張冠李戴！」',
+                    steps: [
+                        '把常混肴的兩組觀念並列（例如：外心 vs 內心、肺動脈 vs 肺靜脈、Although vs Because）。',
+                        '找出一句最簡短的對比口訣或差異關鍵字。',
+                        '做題時遇到關鍵字，先套用對比口訣再看選項。'
+                    ],
+                    bestFor: '國文題辭與修辭、英語連接詞與時態、數學幾何性質、自然與社會比較題。'
+                }
+            ];
+
+            // =========================================================================
+            // 4. 狀態管理與 LocalStorage 持久化（含日/週/月統計、錯因診斷、2H守護）
+            // =========================================================================
+            const STORAGE_KEY = 'tw_108_edu_platform_v3';
+
+            let appState = {
+                selectedSemester: '9A',
+                selectedSubject: '數學',
+                selectedUnitId: 'math-9a-1',
+                unitStatus: {},        // { unitId: 'unstarted' | 'learning' | 'mastered' }
+                unitNotes: {},         // { unitId: string }
+                unitChecklists: {},    // { 'unitId_pre_0': true, 'unitId_rev_0': true }
+                warmupDone: {},        // { unitId: true }
+                recallDone: {},        // { unitId: true }
+                customQuestions: [],
+                mistakes: {},          // { qId: { streak: 0..3, wrongCount: 1, lastWrongOption: 0, errorType: '', graduated: false } }
+                dailyStats: {},        // { 'YYYY-MM-DD': { minutes: 0, correct: 0, wrong: 0, bonusPoints: 0, bySubject: { ... } } }
+                gatekeeperRemainingSec: 7200,
+                chatHistory: []
+            };
+
+            let currentQuizList = [];
+            let currentQuizIndex = 0;
+            let currentQuizAnswered = false;
+            let pendingWrongContext = null; // 暫存剛答錯題目，方便立刻選錯因標籤
+
+            let mistakeReviewQueue = [];
+            let mistakeReviewIndex = 0;
+            let mistakeFastMode = false;
+            let currentMistakeListTab = 'active';
+            let currentStatsPeriod = 'day';
+            let subjectPieChartInstance = null;
+
+            let gatekeeperQuestions = [];
+            let gatekeeperIndex = 0;
+            let gatekeeperScore = 0;
+            let gatekeeperAnswered = false;
+            let currentStudyMethodIdx = 0;
+
+            function getTodayDateKey() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const m = String(now.getMonth() + 1).padStart(2, '0');
+                const d = String(now.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function ensureTodayStats() {
+                const key = getTodayDateKey();
+                if (!appState.dailyStats[key]) {
+                    appState.dailyStats[key] = {
+                        minutes: 0,
+                        correct: 0,
+                        wrong: 0,
+                        bonusPoints: 0,
+                        bySubject: {
+                            '國文': { c: 0, w: 0 },
+                            '英語': { c: 0, w: 0 },
+                            '數學': { c: 0, w: 0 },
+                            '自然': { c: 0, w: 0 },
+                            '社會': { c: 0, w: 0 }
+                        }
+                    };
+                } else if (typeof appState.dailyStats[key].bonusPoints !== 'number') {
+                    appState.dailyStats[key].bonusPoints = 0;
+                }
+                return appState.dailyStats[key];
+            }
+
+            function recordAnswerStat(subject, isCorrect) {
+                const today = ensureTodayStats();
+                if (isCorrect) {
+                    today.correct += 1;
+                    if (today.bySubject[subject]) today.bySubject[subject].c += 1;
+                } else {
+                    today.wrong += 1;
+                    if (today.bySubject[subject]) today.bySubject[subject].w += 1;
+                }
+            }
+
+            function addBonusPoints(pts) {
+                const today = ensureTodayStats();
+                today.bonusPoints = (today.bonusPoints || 0) + pts;
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY)
+                        || localStorage.getItem('tw_108_edu_platform_v2')
+                        || localStorage.getItem('tw_108_edu_platform_v1');
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        appState = {
+                            ...appState,
+                            ...parsed,
+                            unitStatus: { ...appState.unitStatus, ...(parsed.unitStatus || {}) },
+                            unitNotes: { ...appState.unitNotes, ...(parsed.unitNotes || {}) },
+                            unitChecklists: { ...appState.unitChecklists, ...(parsed.unitChecklists || {}) },
+                            warmupDone: { ...appState.warmupDone, ...(parsed.warmupDone || {}) },
+                            recallDone: { ...appState.recallDone, ...(parsed.recallDone || {}) },
+                            mistakes: { ...appState.mistakes, ...(parsed.mistakes || {}) },
+                            dailyStats: { ...appState.dailyStats, ...(parsed.dailyStats || {}) },
+                            customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
+                            chatHistory: Array.isArray(parsed.chatHistory) ? parsed.chatHistory : []
+                        };
+                    }
+                    ensureTodayStats();
+                } catch (err) {
+                    console.error('讀取學習紀錄失敗:', err);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                    updateDashboardStats();
+                } catch (err) {
+                    console.error('儲存學習紀錄失敗:', err);
+                }
+            }
+
+            function showToast(message, type) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                const palette = {
+                    info: 'bg-slate-800 text-white',
+                    success: 'bg-emerald-600 text-white',
+                    warning: 'bg-amber-600 text-white',
+                    error: 'bg-rose-600 text-white'
+                };
+                toast.className = `${palette[type] || palette.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 fade-in pointer-events-auto max-w-sm`;
+
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-circle-info';
+                const span = document.createElement('span');
+                span.textContent = message;
+
+                toast.appendChild(icon);
+                toast.appendChild(span);
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transition = 'opacity 0.25s';
+                    setTimeout(() => toast.remove(), 260);
+                }, 3200);
+            }
+
+            // =========================================================================
+            // 5. 頂部總進度、衝刺動能分數與 2 小時計時器
+            // =========================================================================
+            function getTotalPoints() {
+                let pts = 0;
+                Object.values(appState.dailyStats).forEach(d => {
+                    pts += (d.correct || 0) * 10;
+                    pts += Math.floor((d.minutes || 0) / 10) * 2;
+                    pts += (d.bonusPoints || 0);
+                });
+                return pts;
+            }
+
+            function updateDashboardStats() {
+                const totalUnits = CURRICULUM_DATA.length;
+                let masteredCount = 0;
+                let learningCount = 0;
+
+                CURRICULUM_DATA.forEach(u => {
+                    const st = appState.unitStatus[u.id] || 'unstarted';
+                    if (st === 'mastered') masteredCount += 1;
+                    else if (st === 'learning') learningCount += 1;
+                });
+
+                const activeMistakes = Object.values(appState.mistakes).filter(m => !m.graduated);
+                const graduatedMistakes = Object.values(appState.mistakes).filter(m => m.graduated);
+                const today = ensureTodayStats();
+
+                let totalCorrect = 0;
+                let totalWrong = 0;
+                Object.values(appState.dailyStats).forEach(d => {
+                    totalCorrect += (d.correct || 0);
+                    totalWrong += (d.wrong || 0);
+                });
+                const totalAnswered = totalCorrect + totalWrong;
+                const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+
+                document.getElementById('stat-mastered').textContent = `${masteredCount} / ${totalUnits}`;
+                document.getElementById('stat-today-minutes').textContent = `${today.minutes} 分鐘`;
+                document.getElementById('stat-mistakes').textContent = `${activeMistakes.length} 題`;
+                document.getElementById('stat-overall-accuracy').textContent = `${accuracy}%`;
+                document.getElementById('streak-badge-text').textContent = `衝刺動能：${getTotalPoints()} 分`;
+
+                const masteredPct = Math.round((masteredCount / totalUnits) * 100);
+                const learningPct = Math.round((learningCount / totalUnits) * 100);
+                document.getElementById('bar-mastered').style.width = `${masteredPct}%`;
+                document.getElementById('bar-learning').style.width = `${learningPct}%`;
+
+                document.getElementById('progress-summary-text').textContent =
+                    `已精熟 ${masteredPct}% 單元・累計答對 ${totalCorrect} 題・已消滅 ${graduatedMistakes.length} 道錯題（錯題畢業與預複習加權計分）`;
+
+                const badgeDesk = document.getElementById('badge-mistakes-desk');
+                const badgeMob = document.getElementById('badge-mistakes-mob');
+                if (activeMistakes.length > 0) {
+                    badgeDesk.textContent = String(activeMistakes.length);
+                    badgeDesk.classList.remove('hidden');
+                    badgeMob.textContent = String(activeMistakes.length);
+                    badgeMob.classList.remove('hidden');
+                } else {
+                    badgeDesk.classList.add('hidden');
+                    badgeMob.classList.add('hidden');
+                }
+
+                const countActEl = document.getElementById('count-active-mistakes');
+                const countGradEl = document.getElementById('count-graduated-mistakes');
+                if (countActEl) countActEl.textContent = String(activeMistakes.length);
+                if (countGradEl) countGradEl.textContent = String(graduatedMistakes.length);
+            }
+
+            let activeSecondsCounter = 0;
+            function startTimers() {
+                setInterval(() => {
+                    if (document.hidden) return;
+
+                    activeSecondsCounter += 1;
+                    if (activeSecondsCounter >= 60) {
+                        activeSecondsCounter = 0;
+                        const today = ensureTodayStats();
+                        today.minutes += 1;
+                        saveState();
+                    }
+
+                    if (appState.gatekeeperRemainingSec > 0) {
+                        appState.gatekeeperRemainingSec -= 1;
+                        const hrs = String(Math.floor(appState.gatekeeperRemainingSec / 3600)).padStart(2, '0');
+                        const mins = String(Math.floor((appState.gatekeeperRemainingSec % 3600) / 60)).padStart(2, '0');
+                        const secs = String(appState.gatekeeperRemainingSec % 60).padStart(2, '0');
+                        const cdEl = document.getElementById('gatekeeper-countdown-text');
+                        if (cdEl) cdEl.textContent = `${hrs}:${mins}:${secs}`;
+
+                        if (appState.gatekeeperRemainingSec === 0) {
+                            saveState();
+                            openGatekeeperModal(false);
+                        }
+                    }
+                }, 1000);
+            }
+
+            // =========================================================================
+            // 6. 視圖切換
+            // =========================================================================
+            function switchView(viewName) {
+                document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+                const target = document.getElementById(`view-${viewName}`);
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-slate-600');
+                });
+                const deskBtn = document.getElementById(`nav-desk-${viewName}`);
+                if (deskBtn) {
+                    deskBtn.classList.add('tab-active');
+                    deskBtn.classList.remove('text-slate-600');
+                }
+
+                document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+                    btn.classList.remove('text-blue-600', 'font-bold');
+                    btn.classList.add('text-slate-500', 'font-medium');
+                });
+                const mobBtn = document.getElementById(`nav-mob-${viewName}`);
+                if (mobBtn) {
+                    mobBtn.classList.add('text-blue-600', 'font-bold');
+                    mobBtn.classList.remove('text-slate-500', 'font-medium');
+                }
+
+                if (viewName === 'quiz' && currentQuizList.length === 0) {
+                    resetQuizSession();
+                } else if (viewName === 'mistakes') {
+                    renderSubjectPieChart();
+                    renderPeriodStats();
+                    renderMistakesList(currentMistakeListTab);
+                } else if (viewName === 'tutor') {
+                    renderChatMessages();
+                }
+            }
+
+            // =========================================================================
+            // 7. 預習與複習雙軌系統（含先備暖身、3句話主動回憶、檢核與筆記）
+            // =========================================================================
+            function renderCurriculumFilters() {
+                const semContainer = document.getElementById('semester-tabs');
+                semContainer.innerHTML = '';
+
+                SEMESTERS.forEach(sem => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isActive = appState.selectedSemester === sem.id;
+                    btn.className = `px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold shrink-0 transition ${
+                        isActive ? 'bg-blue-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`;
+                    btn.textContent = `${sem.name}（${sem.grade}年級）`;
+                    btn.addEventListener('click', () => {
+                        appState.selectedSemester = sem.id;
+                        const matching = CURRICULUM_DATA.filter(
+                            u => u.semester === appState.selectedSemester && u.subject === appState.selectedSubject
+                        );
+                        if (matching.length > 0) {
+                            appState.selectedUnitId = matching[0].id;
+                        }
+                        saveState();
+                        renderCurriculumFilters();
+                        renderUnitListAndDetail();
+                    });
+                    semContainer.appendChild(btn);
+                });
+
+                const subContainer = document.getElementById('subject-tabs');
+                subContainer.innerHTML = '';
+
+                SUBJECTS.forEach(sub => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isActive = appState.selectedSubject === sub;
+                    btn.className = `px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold shrink-0 transition ${
+                        isActive ? 'bg-slate-800 text-white' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                    }`;
+                    btn.textContent = sub;
+                    btn.addEventListener('click', () => {
+                        appState.selectedSubject = sub;
+                        const matching = CURRICULUM_DATA.filter(
+                            u => u.semester === appState.selectedSemester && u.subject === appState.selectedSubject
+                        );
+                        if (matching.length > 0) {
+                            appState.selectedUnitId = matching[0].id;
+                        }
+                        saveState();
+                        renderCurriculumFilters();
+                        renderUnitListAndDetail();
+                    });
+                    subContainer.appendChild(btn);
+                });
+            }
+
+            function renderUnitListAndDetail() {
+                const listContainer = document.getElementById('unit-list-container');
+                const detailContainer = document.getElementById('unit-detail-container');
+                listContainer.innerHTML = '';
+                detailContainer.innerHTML = '';
+
+                const units = CURRICULUM_DATA.filter(
+                    u => u.semester === appState.selectedSemester && u.subject === appState.selectedSubject
+                );
+
+                if (units.length === 0) {
+                    const emptyBox = document.createElement('div');
+                    emptyBox.className = 'bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500';
+                    emptyBox.textContent = '此學期與科目尚無單元資料。';
+                    listContainer.appendChild(emptyBox);
+                    return;
+                }
+
+                if (!units.some(u => u.id === appState.selectedUnitId)) {
+                    appState.selectedUnitId = units[0].id;
+                }
+
+                units.forEach(unit => {
+                    const isSelected = unit.id === appState.selectedUnitId;
+                    const st = appState.unitStatus[unit.id] || 'unstarted';
+
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = `w-full text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                        isSelected
+                            ? 'bg-blue-50/70 border-blue-500 shadow-xs'
+                            : 'bg-white border-slate-200 hover:border-slate-300'
+                    }`;
+
+                    const left = document.createElement('div');
+                    left.className = 'space-y-1';
+
+                    const badgeRow = document.createElement('div');
+                    badgeRow.className = 'flex items-center gap-1.5 flex-wrap';
+                    const tagSpan = document.createElement('span');
+                    tagSpan.className = 'text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600';
+                    tagSpan.textContent = unit.examTag;
+                    badgeRow.appendChild(tagSpan);
+
+                    const titleEl = document.createElement('div');
+                    titleEl.className = 'font-bold text-sm text-slate-900 leading-snug';
+                    titleEl.textContent = unit.title;
+
+                    left.appendChild(badgeRow);
+                    left.appendChild(titleEl);
+
+                    const statusPill = document.createElement('span');
+                    statusPill.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 ';
+                    if (st === 'mastered') {
+                        statusPill.className += 'bg-emerald-100 text-emerald-800';
+                        statusPill.textContent = '已精熟';
+                    } else if (st === 'learning') {
+                        statusPill.className += 'bg-amber-100 text-amber-800';
+                        statusPill.textContent = '複習中';
+                    } else {
+                        statusPill.className += 'bg-slate-100 text-slate-500';
+                        statusPill.textContent = '未開始';
+                    }
+
+                    card.appendChild(left);
+                    card.appendChild(statusPill);
+
+                    card.addEventListener('click', () => {
+                        appState.selectedUnitId = unit.id;
+                        saveState();
+                        renderUnitListAndDetail();
+                    });
+
+                    listContainer.appendChild(card);
+                });
+
+                const currentUnit = units.find(u => u.id === appState.selectedUnitId) || units[0];
+                const currentStatus = appState.unitStatus[currentUnit.id] || 'unstarted';
+
+                // 頂部標題與掌握度切換
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100';
+
+                const hInfo = document.createElement('div');
+                const subBadge = document.createElement('span');
+                subBadge.className = 'inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 mb-1.5';
+                subBadge.textContent = `${currentUnit.semester}・${currentUnit.subject}・${currentUnit.examTag}`;
+                const hTitle = document.createElement('h2');
+                hTitle.className = 'text-lg sm:text-xl font-bold text-slate-900';
+                hTitle.textContent = currentUnit.title;
+                hInfo.appendChild(subBadge);
+                hInfo.appendChild(hTitle);
+
+                const statusGroup = document.createElement('div');
+                statusGroup.className = 'flex items-center gap-1.5 shrink-0';
+                const statusOptions = [
+                    { key: 'unstarted', label: '未開始' },
+                    { key: 'learning', label: '複習中' },
+                    { key: 'mastered', label: '已精熟' }
+                ];
+                statusOptions.forEach(opt => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    const active = currentStatus === opt.key;
+                    b.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                        active
+                            ? (opt.key === 'mastered' ? 'bg-emerald-600 text-white' : opt.key === 'learning' ? 'bg-amber-500 text-white' : 'bg-slate-800 text-white')
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`;
+                    b.textContent = opt.label;
+                    b.addEventListener('click', () => {
+                        const prev = appState.unitStatus[currentUnit.id];
+                        appState.unitStatus[currentUnit.id] = opt.key;
+                        if (opt.key === 'mastered' && prev !== 'mastered') {
+                            addBonusPoints(15);
+                            showToast('🎉 單元標記「已精熟」，獲得 +15 衝刺動能！', 'success');
+                        }
+                        saveState();
+                        renderUnitListAndDetail();
+                    });
+                    statusGroup.appendChild(b);
+                });
+
+                headerDiv.appendChild(hInfo);
+                headerDiv.appendChild(statusGroup);
+                detailContainer.appendChild(headerDiv);
+
+                // ==================== 一、課前預習攻略區 ====================
+                const preSection = document.createElement('div');
+                preSection.className = 'mt-5 p-4 sm:p-5 rounded-2xl bg-sky-50/60 border border-sky-200/80 space-y-4';
+
+                const preHead = document.createElement('div');
+                preHead.className = 'flex items-center justify-between gap-2 flex-wrap';
+                const preTitle = document.createElement('h3');
+                preTitle.className = 'font-bold text-sky-950 text-base flex items-center gap-2';
+                preTitle.innerHTML = '<i class="fa-solid fa-sunrise text-sky-600"></i> 一、課前預習攻略（先備暖身＋白話核心）';
+                preHead.appendChild(preTitle);
+                preSection.appendChild(preHead);
+
+                // 先備知識暖身題
+                if (currentUnit.warmup) {
+                    const warmBox = document.createElement('div');
+                    warmBox.className = 'bg-white rounded-xl p-3.5 border border-sky-200 space-y-2';
+                    const warmLabel = document.createElement('div');
+                    warmLabel.className = 'text-xs font-bold text-sky-700';
+                    warmLabel.textContent = '先備知識暖身想一想：';
+                    const warmQ = document.createElement('p');
+                    warmQ.className = 'text-sm font-bold text-slate-800';
+                    warmQ.textContent = currentUnit.warmup.q;
+
+                    const hintBtn = document.createElement('button');
+                    hintBtn.type = 'button';
+                    hintBtn.className = 'text-xs font-semibold text-blue-600 hover:underline';
+                    hintBtn.textContent = '查看小提示';
+
+                    const hintText = document.createElement('div');
+                    hintText.className = 'hidden text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-100';
+                    hintText.textContent = currentUnit.warmup.hint;
+
+                    hintBtn.addEventListener('click', () => {
+                        hintText.classList.toggle('hidden');
+                        if (!appState.warmupDone[currentUnit.id]) {
+                            appState.warmupDone[currentUnit.id] = true;
+                            addBonusPoints(5);
+                            saveState();
+                        }
+                    });
+
+                    warmBox.appendChild(warmLabel);
+                    warmBox.appendChild(warmQ);
+                    warmBox.appendChild(hintBtn);
+                    warmBox.appendChild(hintText);
+                    preSection.appendChild(warmBox);
+                }
+
+                // 白話核心概念
+                const previewP = document.createElement('p');
+                previewP.className = 'text-sm text-slate-700 leading-relaxed bg-white/90 rounded-xl p-3.5 border border-sky-100';
+                previewP.textContent = currentUnit.previewConcept;
+                preSection.appendChild(previewP);
+
+                // 重點名詞/觀念標籤
+                const termWrap = document.createElement('div');
+                termWrap.className = 'flex flex-wrap gap-1.5';
+                currentUnit.keyTerms.forEach(t => {
+                    const chip = document.createElement('span');
+                    chip.className = 'text-xs font-medium bg-white text-sky-900 border border-sky-200 px-2.5 py-1 rounded-lg';
+                    chip.textContent = t;
+                    termWrap.appendChild(chip);
+                });
+                preSection.appendChild(termWrap);
+
+                // 預習 3 步檢核
+                const preCheckBox = document.createElement('div');
+                preCheckBox.className = 'space-y-1.5 pt-1';
+                const preCheckTitle = document.createElement('div');
+                preCheckTitle.className = 'text-xs font-bold text-sky-900';
+                preCheckTitle.textContent = '課前預習任務檢核（勾選完成）：';
+                preCheckBox.appendChild(preCheckTitle);
+
+                currentUnit.preChecklist.forEach((itemText, idx) => {
+                    const key = `${currentUnit.id}_pre_${idx}`;
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center gap-2.5 p-2 rounded-xl bg-white/80 hover:bg-white border border-sky-100 cursor-pointer text-xs sm:text-sm text-slate-700';
+
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.className = 'w-4 h-4 accent-blue-600 rounded';
+                    cb.checked = Boolean(appState.unitChecklists[key]);
+                    cb.addEventListener('change', () => {
+                        appState.unitChecklists[key] = cb.checked;
+                        if (cb.checked) addBonusPoints(3);
+                        if (!appState.unitStatus[currentUnit.id] || appState.unitStatus[currentUnit.id] === 'unstarted') {
+                            appState.unitStatus[currentUnit.id] = 'learning';
+                        }
+                        saveState();
+                    });
+
+                    const span = document.createElement('span');
+                    span.textContent = itemText;
+                    label.appendChild(cb);
+                    label.appendChild(span);
+                    preCheckBox.appendChild(label);
+                });
+                preSection.appendChild(preCheckBox);
+                detailContainer.appendChild(preSection);
+
+                // ==================== 二、課後複習與升學銜接區 ====================
+                const revSection = document.createElement('div');
+                revSection.className = 'mt-5 p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-4';
+
+                const revTitle = document.createElement('h3');
+                revTitle.className = 'font-bold text-emerald-950 text-base flex items-center gap-2';
+                revTitle.innerHTML = '<i class="fa-solid fa-layer-group text-emerald-600"></i> 二、課後複習與會考/學測銜接（考點＋迷思破解＋主動輸出）';
+                revSection.appendChild(revTitle);
+
+                // 複習重點條列
+                const revUl = document.createElement('ul');
+                revUl.className = 'space-y-2 text-sm text-slate-700';
+                currentUnit.reviewPoints.forEach(pt => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2 bg-white/90 p-3 rounded-xl border border-emerald-100';
+                    li.innerHTML = '<i class="fa-solid fa-check text-emerald-600 mt-1 shrink-0"></i>';
+                    const s = document.createElement('span');
+                    s.textContent = pt;
+                    li.appendChild(s);
+                    revUl.appendChild(li);
+                });
+                revSection.appendChild(revUl);
+
+                // 迷思 vs 正解對照
+                const pitBox = document.createElement('div');
+                pitBox.className = 'rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-1.5';
+                const pitHead = document.createElement('div');
+                pitHead.className = 'text-xs font-bold text-amber-900';
+                pitHead.textContent = '考前易錯陷阱破解（迷思 vs 正解）：';
+                const mythLine = document.createElement('p');
+                mythLine.className = 'text-xs sm:text-sm text-rose-800 font-medium';
+                mythLine.textContent = `❌ 常見迷思：${currentUnit.pitfall.myth}`;
+                const truthLine = document.createElement('p');
+                truthLine.className = 'text-xs sm:text-sm text-emerald-900 font-semibold';
+                truthLine.textContent = `⭕ 正確觀念：${currentUnit.pitfall.truth}`;
+                pitBox.appendChild(pitHead);
+                pitBox.appendChild(mythLine);
+                pitBox.appendChild(truthLine);
+                revSection.appendChild(pitBox);
+
+                // 會考與學測/統測銜接提醒
+                const bridgeBox = document.createElement('div');
+                bridgeBox.className = 'rounded-xl bg-indigo-50/80 border border-indigo-200 p-3.5 text-xs sm:text-sm text-indigo-950';
+                const bStrong = document.createElement('span');
+                bStrong.className = 'font-bold text-indigo-800';
+                bStrong.textContent = '會考＆高中學測/統測銜接：';
+                const bText = document.createElement('span');
+                bText.textContent = currentUnit.bridgeNote;
+                bridgeBox.appendChild(bStrong);
+                bridgeBox.appendChild(bText);
+                revSection.appendChild(bridgeBox);
+
+                // 不看提示說出 3 句話主動回憶檢核
+                if (currentUnit.recallPrompt) {
+                    const recallBox = document.createElement('div');
+                    recallBox.className = 'rounded-xl bg-white border border-emerald-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                    const rLeft = document.createElement('div');
+                    const rLabel = document.createElement('div');
+                    rLabel.className = 'text-xs font-bold text-emerald-800 mb-0.5';
+                    rLabel.textContent = '主動輸出檢核（合上課本大聲說或寫出來）：';
+                    const rDesc = document.createElement('div');
+                    rDesc.className = 'text-xs sm:text-sm text-slate-700';
+                    rDesc.textContent = currentUnit.recallPrompt;
+                    rLeft.appendChild(rLabel);
+                    rLeft.appendChild(rDesc);
+
+                    const rBtn = document.createElement('button');
+                    rBtn.type = 'button';
+                    const doneRecall = Boolean(appState.recallDone[currentUnit.id]);
+                    rBtn.className = `px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 transition ${
+                        doneRecall ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
+                    }`;
+                    rBtn.textContent = doneRecall ? '✓ 已完成 3 句輸出' : '我已說出 / 寫出';
+                    rBtn.addEventListener('click', () => {
+                        appState.recallDone[currentUnit.id] = !appState.recallDone[currentUnit.id];
+                        if (appState.recallDone[currentUnit.id]) {
+                            addBonusPoints(8);
+                            showToast('完成主動輸出檢核，+8 衝刺動能！', 'success');
+                        }
+                        saveState();
+                        renderUnitListAndDetail();
+                    });
+
+                    recallBox.appendChild(rLeft);
+                    recallBox.appendChild(rBtn);
+                    revSection.appendChild(recallBox);
+                }
+
+                // 個人複習筆記區
+                const noteBox = document.createElement('div');
+                noteBox.className = 'space-y-1.5 pt-1';
+                const noteLabel = document.createElement('label');
+                noteLabel.className = 'block text-xs font-bold text-slate-700';
+                noteLabel.textContent = '本單元複習筆記 / 記憶小抄（自動儲存）：';
+                const noteArea = document.createElement('textarea');
+                noteArea.rows = 3;
+                noteArea.className = 'w-full rounded-xl border border-slate-300 bg-white p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+                noteArea.placeholder = '寫下你自己的口訣、諧音聯想或老師提醒的易錯點...';
+                noteArea.value = appState.unitNotes[currentUnit.id] || '';
+                noteArea.addEventListener('input', () => {
+                    appState.unitNotes[currentUnit.id] = noteArea.value;
+                    saveState();
+                });
+
+                noteBox.appendChild(noteLabel);
+                noteBox.appendChild(noteArea);
+                revSection.appendChild(noteBox);
+
+                detailContainer.appendChild(revSection);
+            }
+
+            // =========================================================================
+            // 8. 題庫管理、素養測驗、錯因標籤與記憶神助攻渲染
+            // =========================================================================
+            function getAllQuestions() {
+                return [...DEFAULT_QUESTIONS, ...(appState.customQuestions || [])];
+            }
+
+            function appendQuestionDetailBox(parentEl, q, isCorrect, selectedIndex) {
+                const labels = ['A', 'B', 'C', 'D'];
+                const box = document.createElement('div');
+                box.className = 'mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 fade-in';
+
+                const banner = document.createElement('div');
+                banner.className = `font-bold text-sm sm:text-base flex items-center gap-2 ${
+                    isCorrect ? 'text-emerald-700' : 'text-rose-700'
+                }`;
+                banner.textContent = isCorrect
+                    ? '✅ 答對了！觀念與推理正確！'
+                    : `❌ 答錯了！正確答案是 (${labels[q.answer]}) ${q.options[q.answer]}（已收入錯題本）`;
+                box.appendChild(banner);
+
+                // 題目出處與難度
+                const metaRow = document.createElement('div');
+                metaRow.className = 'flex flex-wrap items-center gap-2 text-xs';
+                const srcBadge = document.createElement('span');
+                srcBadge.className = 'px-2.5 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold border border-blue-200';
+                srcBadge.textContent = `出處：${q.source || '108課綱素養題庫'}`;
+                const lvlBadge = document.createElement('span');
+                lvlBadge.className = 'px-2.5 py-0.5 rounded-md bg-slate-200/80 text-slate-700 font-semibold';
+                lvlBadge.textContent = q.level || '會考素養';
+                metaRow.appendChild(srcBadge);
+                metaRow.appendChild(lvlBadge);
+                box.appendChild(metaRow);
+
+                // 簡明結論與解題過程
+                const expP = document.createElement('p');
+                expP.className = 'text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed';
+                expP.textContent = `【核心解析】${q.explanation}`;
+                box.appendChild(expP);
+
+                if (q.steps) {
+                    const stepBox = document.createElement('div');
+                    stepBox.className = 'p-3 rounded-xl bg-white border border-slate-200';
+                    const stepTitle = document.createElement('div');
+                    stepTitle.className = 'text-xs font-bold text-blue-700 mb-1';
+                    stepTitle.textContent = '詳細解題過程（步驟拆解）：';
+                    const stepBody = document.createElement('p');
+                    stepBody.className = 'text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line';
+                    stepBody.textContent = q.steps;
+                    stepBox.appendChild(stepTitle);
+                    stepBox.appendChild(stepBody);
+                    box.appendChild(stepBox);
+                }
+
+                if (q.conceptFix) {
+                    const fixBox = document.createElement('div');
+                    fixBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200';
+                    const fixTitle = document.createElement('div');
+                    fixTitle.className = 'text-xs font-bold text-amber-900 mb-1';
+                    fixTitle.textContent = '錯在哪裡與正確觀念建立：';
+                    const fixBody = document.createElement('p');
+                    fixBody.className = 'text-xs sm:text-sm text-amber-950 leading-relaxed whitespace-pre-line';
+                    fixBody.textContent = q.conceptFix;
+                    fixBox.appendChild(fixTitle);
+                    fixBox.appendChild(fixBody);
+                    box.appendChild(fixBox);
+                }
+
+                // 記憶神助攻提示（諧音、圖像增強、口訣、故事、對比等）
+                if (q.memoryTip && q.memoryTip.tip) {
+                    const memBox = document.createElement('div');
+                    memBox.className = 'p-3 rounded-xl bg-purple-50/90 border border-purple-200';
+                    const memHead = document.createElement('div');
+                    memHead.className = 'text-xs font-bold text-purple-900 mb-1';
+                    memHead.textContent = `🧠 記憶神助攻（${q.memoryTip.method || '記憶技巧'}）：`;
+                    const memBody = document.createElement('p');
+                    memBody.className = 'text-xs sm:text-sm text-purple-950 leading-relaxed';
+                    memBody.textContent = q.memoryTip.tip;
+                    memBox.appendChild(memHead);
+                    memBox.appendChild(memBody);
+                    box.appendChild(memBox);
+                }
+
+                // 若答錯，提供快速標記錯誤類型（觀念迷思 / 審題看錯條件 / 計算或拼字失誤）
+                if (!isCorrect) {
+                    const errTagBox = document.createElement('div');
+                    errTagBox.className = 'p-3 rounded-xl bg-rose-50/80 border border-rose-200 space-y-2';
+                    const errLbl = document.createElement('div');
+                    errLbl.className = 'text-xs font-bold text-rose-900';
+                    errLbl.textContent = '這題你錯在哪一類？（點選標記，方便錯題本診斷）：';
+                    errTagBox.appendChild(errLbl);
+
+                    const errBtnRow = document.createElement('div');
+                    errBtnRow.className = 'flex flex-wrap gap-2';
+                    const errorTypes = ['觀念迷思', '審題看錯條件', '計算/拼字失誤'];
+                    const currentErrType = appState.mistakes[q.id]?.errorType || '';
+
+                    errorTypes.forEach(et => {
+                        const eb = document.createElement('button');
+                        eb.type = 'button';
+                        const active = currentErrType === et;
+                        eb.className = `px-3 py-1 rounded-lg text-xs font-bold transition ${
+                            active ? 'bg-rose-600 text-white' : 'bg-white text-rose-700 border border-rose-300 hover:bg-rose-100'
+                        }`;
+                        eb.textContent = et;
+                        eb.addEventListener('click', () => {
+                            if (appState.mistakes[q.id]) {
+                                appState.mistakes[q.id].errorType = et;
+                                saveState();
+                                showToast(`已標記錯因為「${et}」`, 'info');
+                                // 更新按鈕視覺
+                                errBtnRow.querySelectorAll('button').forEach(b => {
+                                    b.className = 'px-3 py-1 rounded-lg text-xs font-bold transition bg-white text-rose-700 border border-rose-300 hover:bg-rose-100';
+                                });
+                                eb.className = 'px-3 py-1 rounded-lg text-xs font-bold transition bg-rose-600 text-white';
+                            }
+                        });
+                        errBtnRow.appendChild(eb);
+                    });
+
+                    errTagBox.appendChild(errBtnRow);
+                    box.appendChild(errTagBox);
+                }
+
+                parentEl.appendChild(box);
+            }
+
+            function resetQuizSession() {
+                const subFilter = document.getElementById('quiz-subject-filter').value;
+                const allQ = getAllQuestions();
+                const filtered = subFilter === 'ALL' ? [...allQ] : allQ.filter(q => q.subject === subFilter);
+                currentQuizList = filtered.sort(() => Math.random() - 0.5);
+                currentQuizIndex = 0;
+                currentQuizAnswered = false;
+                renderQuizQuestion();
+            }
+
+            function renderQuizQuestion() {
+                const container = document.getElementById('quiz-card-container');
+                container.innerHTML = '';
+
+                if (currentQuizList.length === 0) {
+                    container.textContent = '目前沒有符合條件的題目。';
+                    return;
+                }
+
+                const q = currentQuizList[currentQuizIndex];
+                const labels = ['A', 'B', 'C', 'D'];
+
+                const topBar = document.createElement('div');
+                topBar.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100';
+
+                const leftBadges = document.createElement('div');
+                leftBadges.className = 'flex items-center gap-2 flex-wrap';
+
+                const b1 = document.createElement('span');
+                b1.className = 'px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold';
+                b1.textContent = `${q.grade}年級・${q.subject}`;
+
+                const b2 = document.createElement('span');
+                b2.className = 'px-2.5 py-0.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold';
+                b2.textContent = `出處：${q.source || '108課綱素養題庫'}`;
+
+                const b3 = document.createElement('span');
+                b3.className = 'text-xs text-slate-500 font-medium';
+                b3.textContent = q.unitTitle;
+
+                leftBadges.appendChild(b1);
+                leftBadges.appendChild(b2);
+                leftBadges.appendChild(b3);
+
+                const counter = document.createElement('span');
+                counter.className = 'text-xs font-bold text-slate-400';
+                counter.textContent = `第 ${currentQuizIndex + 1} / ${currentQuizList.length} 題`;
+
+                topBar.appendChild(leftBadges);
+                topBar.appendChild(counter);
+                container.appendChild(topBar);
+
+                const qText = document.createElement('div');
+                qText.className = 'text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-5 whitespace-pre-line';
+                qText.textContent = q.question;
+                container.appendChild(qText);
+
+                const optList = document.createElement('div');
+                optList.className = 'space-y-2.5';
+
+                const optButtons = [];
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50/40 transition flex items-start gap-3';
+
+                    const badge = document.createElement('span');
+                    badge.className = 'w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0';
+                    badge.textContent = labels[idx];
+
+                    const text = document.createElement('span');
+                    text.className = 'text-sm sm:text-base text-slate-800 font-medium pt-0.5';
+                    text.textContent = opt;
+
+                    btn.appendChild(badge);
+                    btn.appendChild(text);
+
+                    btn.addEventListener('click', () => {
+                        if (currentQuizAnswered) return;
+                        currentQuizAnswered = true;
+
+                        const isCorrect = idx === q.answer;
+                        recordAnswerStat(q.subject, isCorrect);
+
+                        optButtons.forEach((b, i) => {
+                            b.disabled = true;
+                            b.classList.remove('hover:border-blue-500', 'hover:bg-blue-50/40');
+                            if (i === q.answer) {
+                                b.classList.remove('border-slate-200');
+                                b.classList.add('border-emerald-500', 'bg-emerald-50');
+                            } else if (i === idx && !isCorrect) {
+                                b.classList.remove('border-slate-200');
+                                b.classList.add('border-rose-500', 'bg-rose-50');
+                            }
+                        });
+
+                        if (isCorrect) {
+                            if (appState.mistakes[q.id] && !appState.mistakes[q.id].graduated) {
+                                appState.mistakes[q.id].streak += 1;
+                                if (appState.mistakes[q.id].streak >= 3) {
+                                    appState.mistakes[q.id].graduated = true;
+                                    addBonusPoints(20);
+                                    showToast('🎉 錯題達成三連對畢業，+20 衝刺動能！', 'success');
+                                }
+                            }
+                        } else {
+                            const prev = appState.mistakes[q.id];
+                            appState.mistakes[q.id] = {
+                                streak: 0,
+                                wrongCount: (prev ? prev.wrongCount : 0) + 1,
+                                lastWrongOption: idx,
+                                errorType: prev?.errorType || '',
+                                graduated: false
+                            };
+                        }
+
+                        saveState();
+                        appendQuestionDetailBox(container, q, isCorrect, idx);
+
+                        const actionBar = document.createElement('div');
+                        actionBar.className = 'mt-4 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2';
+
+                        const askBtn = document.createElement('button');
+                        askBtn.type = 'button';
+                        askBtn.className = 'text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5';
+                        askBtn.innerHTML = '<i class="fa-solid fa-robot"></i> 請 AI 家教一步步帶我思考';
+                        askBtn.addEventListener('click', () => {
+                            switchView('tutor');
+                            const promptText = `這題「${q.question}」我不太清楚，正確答案是 (${labels[q.answer]}) ${q.options[q.answer]}。請用蘇格拉底提問法與生活例子一步步引導我理解，並給一個記憶小技巧。`;
+                            document.getElementById('chat-input').value = promptText;
+                        });
+
+                        const nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.className = 'px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition flex items-center gap-2';
+                        nextBtn.textContent = '下一題';
+                        nextBtn.addEventListener('click', () => {
+                            currentQuizIndex = (currentQuizIndex + 1) % currentQuizList.length;
+                            currentQuizAnswered = false;
+                            renderQuizQuestion();
+                        });
+
+                        actionBar.appendChild(askBtn);
+                        actionBar.appendChild(nextBtn);
+                        container.appendChild(actionBar);
+                    });
+
+                    optButtons.push(btn);
+                    optList.appendChild(btn);
+                });
+
+                container.appendChild(optList);
+            }
+
+            // =========================================================================
+            // 9. 錯題本、各科圓餅圖、日/週/月統計與三連對特訓
+            // =========================================================================
+            function renderSubjectPieChart() {
+                const canvas = document.getElementById('subject-pie-chart');
+                if (!canvas || typeof Chart === 'undefined') return;
+
+                const metric = document.getElementById('pie-metric-select')?.value || 'combined';
+                const correctBySub = { '國文': 0, '英語': 0, '數學': 0, '自然': 0, '社會': 0 };
+                Object.values(appState.dailyStats).forEach(dayObj => {
+                    if (dayObj.bySubject) {
+                        SUBJECTS.forEach(s => {
+                            correctBySub[s] += (dayObj.bySubject[s]?.c || 0);
+                        });
+                    }
+                });
+
+                const masteredBySub = { '國文': 0, '英語': 0, '數學': 0, '自然': 0, '社會': 0 };
+                CURRICULUM_DATA.forEach(u => {
+                    if (appState.unitStatus[u.id] === 'mastered' && masteredBySub[u.subject] !== undefined) {
+                        masteredBySub[u.subject] += 1;
+                    }
+                });
+
+                const values = SUBJECTS.map(s => {
+                    if (metric === 'correct') return correctBySub[s];
+                    if (metric === 'mastered') return masteredBySub[s];
+                    return correctBySub[s] + masteredBySub[s] * 3;
+                });
+
+                const totalSum = values.reduce((a, b) => a + b, 0);
+                const chartData = totalSum === 0 ? [1, 1, 1, 1, 1] : values;
+
+                const breakdownEl = document.getElementById('pie-subject-breakdown');
+                if (breakdownEl) {
+                    breakdownEl.innerHTML = '';
+                    SUBJECTS.forEach(s => {
+                        const cell = document.createElement('div');
+                        cell.className = 'bg-slate-50 rounded-xl p-1.5 border border-slate-100';
+                        cell.innerHTML = `
+                            <div class="text-[11px] font-bold text-slate-700">${s}</div>
+                            <div class="text-xs font-extrabold text-blue-600 mt-0.5">${correctBySub[s]}題對</div>
+                            <div class="text-[10px] text-emerald-600">${masteredBySub[s]}單元熟</div>
+                        `;
+                        breakdownEl.appendChild(cell);
+                    });
+                }
+
+                if (subjectPieChartInstance) {
+                    subjectPieChartInstance.destroy();
+                }
+
+                subjectPieChartInstance = new Chart(canvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: SUBJECTS,
+                        datasets: [{
+                            data: chartData,
+                            backgroundColor: ['#f43f5e', '#0ea5e9', '#2563eb', '#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '56%',
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    font: { family: '"Noto Sans TC", sans-serif', size: 12, weight: 'bold' },
+                                    padding: 12,
+                                    usePointStyle: true
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function (ctx) {
+                                        if (totalSum === 0) return ` ${ctx.label}：尚無紀錄（快去作答或標記精熟）`;
+                                        const val = values[ctx.dataIndex];
+                                        const pct = Math.round((val / totalSum) * 100);
+                                        return ` ${ctx.label}：${val} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            function switchStatsPeriod(period) {
+                currentStatsPeriod = period;
+                ['day', 'week', 'month'].forEach(p => {
+                    const btn = document.getElementById(`stats-period-${p}`);
+                    if (!btn) return;
+                    btn.className = p === period
+                        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition'
+                        : 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+                });
+                renderPeriodStats();
+            }
+
+            function renderPeriodStats() {
+                const cardsEl = document.getElementById('period-stats-cards');
+                const barsEl = document.getElementById('weekly-trend-bars');
+                if (!cardsEl || !barsEl) return;
+
+                const daysLimit = currentStatsPeriod === 'day' ? 1 : (currentStatsPeriod === 'week' ? 7 : 30);
+                const now = new Date();
+                let sumMinutes = 0;
+                let sumCorrect = 0;
+                let sumWrong = 0;
+                let sumBonus = 0;
+
+                for (let i = 0; i < daysLimit; i += 1) {
+                    const d = new Date(now);
+                    d.setDate(now.getDate() - i);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    const stat = appState.dailyStats[key];
+                    if (stat) {
+                        sumMinutes += (stat.minutes || 0);
+                        sumCorrect += (stat.correct || 0);
+                        sumWrong += (stat.wrong || 0);
+                        sumBonus += (stat.bonusPoints || 0);
+                    }
+                }
+
+                const totalQ = sumCorrect + sumWrong;
+                const accuracy = totalQ > 0 ? Math.round((sumCorrect / totalQ) * 100) : 0;
+                const score = sumCorrect * 10 + Math.floor(sumMinutes / 10) * 2 + sumBonus;
+                const hrsText = sumMinutes >= 60 ? `${(sumMinutes / 60).toFixed(1)} 小時` : `${sumMinutes} 分鐘`;
+
+                cardsEl.innerHTML = `
+                    <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-blue-700">累計學習時數</div>
+                        <div class="text-lg font-extrabold text-blue-950 mt-0.5">${hrsText}</div>
+                        <div class="text-[10px] text-blue-600 mt-0.5">共 ${sumMinutes} 分鐘</div>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-emerald-700">答對題數</div>
+                        <div class="text-lg font-extrabold text-emerald-950 mt-0.5">${sumCorrect} 題</div>
+                        <div class="text-[10px] text-emerald-600 mt-0.5">正確率 ${accuracy}%</div>
+                    </div>
+                    <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-rose-700">答錯待補強</div>
+                        <div class="text-lg font-extrabold text-rose-950 mt-0.5">${sumWrong} 題</div>
+                        <div class="text-[10px] text-rose-600 mt-0.5">總作答 ${totalQ} 題</div>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+                        <div class="text-[11px] font-semibold text-amber-800">累計衝刺得分</div>
+                        <div class="text-lg font-extrabold text-amber-950 mt-0.5">${score} 分</div>
+                        <div class="text-[10px] text-amber-700 mt-0.5">含精熟/複習加權</div>
+                    </div>
+                `;
+
+                const last7 = [];
+                for (let i = 6; i >= 0; i -= 1) {
+                    const d = new Date(now);
+                    d.setDate(now.getDate() - i);
+                    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    const stat = appState.dailyStats[key] || { minutes: 0, correct: 0, wrong: 0 };
+                    const dayTotal = stat.correct + stat.wrong;
+                    const acc = dayTotal > 0 ? Math.round((stat.correct / dayTotal) * 100) : 0;
+                    last7.push({
+                        label: `${d.getMonth() + 1}/${d.getDate()}`,
+                        correct: stat.correct,
+                        wrong: stat.wrong,
+                        acc: acc,
+                        mins: stat.minutes,
+                        hasData: dayTotal > 0
+                    });
+                }
+
+                barsEl.innerHTML = '';
+                last7.forEach(day => {
+                    const col = document.createElement('div');
+                    col.className = 'flex flex-col items-center justify-end h-full';
+
+                    const topLbl = document.createElement('div');
+                    topLbl.className = 'text-[10px] font-bold text-slate-600 mb-1';
+                    topLbl.textContent = day.hasData ? `${day.acc}%` : '-';
+
+                    const bar = document.createElement('div');
+                    const h = Math.max(12, day.acc);
+                    const bg = !day.hasData ? 'bg-slate-200' : (day.acc >= 70 ? 'bg-emerald-500' : 'bg-amber-500');
+                    bar.className = `w-full max-w-[28px] rounded-t-lg ${bg} transition-all duration-300`;
+                    bar.style.height = `${h}%`;
+                    bar.title = `${day.label}：對 ${day.correct} 題 / 錯 ${day.wrong} 題 / ${day.mins} 分鐘`;
+
+                    const botLbl = document.createElement('div');
+                    botLbl.className = 'text-[10px] text-slate-500 mt-1';
+                    botLbl.textContent = day.label;
+
+                    col.appendChild(topLbl);
+                    col.appendChild(bar);
+                    col.appendChild(botLbl);
+                    barsEl.appendChild(col);
+                });
+            }
+
+            function logManualStudyTime() {
+                const today = ensureTodayStats();
+                today.minutes += 30;
+                addBonusPoints(6);
+                saveState();
+                renderPeriodStats();
+                showToast('✅ 已補登 30 分鐘課本自主複習時間（+6 衝刺動能）！', 'success');
+            }
+
+            function renderMistakesList(tab) {
+                currentMistakeListTab = tab || 'active';
+                const activeTabBtn = document.getElementById('tab-mistake-active');
+                const gradTabBtn = document.getElementById('tab-mistake-graduated');
+                const subFilter = document.getElementById('mistake-subject-filter')?.value || 'ALL';
+
+                if (currentMistakeListTab === 'active') {
+                    activeTabBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white transition';
+                    gradTabBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                } else {
+                    gradTabBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 text-white transition';
+                    activeTabBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition';
+                }
+
+                const allQ = getAllQuestions();
+                const items = Object.entries(appState.mistakes)
+                    .map(([qId, meta]) => ({ q: allQ.find(item => item.id === qId), meta }))
+                    .filter(entry => {
+                        if (!entry.q) return false;
+                        if (subFilter !== 'ALL' && entry.q.subject !== subFilter) return false;
+                        return currentMistakeListTab === 'active' ? !entry.meta.graduated : entry.meta.graduated;
+                    });
+
+                const container = document.getElementById('mistakes-list-container');
+                container.innerHTML = '';
+
+                if (items.length === 0) {
+                    const emptyCard = document.createElement('div');
+                    emptyCard.className = 'bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2';
+                    emptyCard.innerHTML = `
+                        <div class="text-3xl">${currentMistakeListTab === 'active' ? '🎯' : '🏆'}</div>
+                        <h3 class="font-bold text-slate-800 text-base">${currentMistakeListTab === 'active' ? '目前此分類沒有待攻克錯題' : '尚無已三連對畢業的題目'}</h3>
+                        <p class="text-xs text-slate-500">${currentMistakeListTab === 'active' ? '去「素養題庫」或「10題過關挑戰」作答，答錯會自動建檔並附上解題步驟與記憶提示！' : '在錯題特訓中連續答對同一題 3 次即可畢業。'}</p>
+                    `;
+                    container.appendChild(emptyCard);
+                    return;
+                }
+
+                const labels = ['A', 'B', 'C', 'D'];
+                items.forEach(({ q, meta }) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3';
+
+                    const top = document.createElement('div');
+                    top.className = 'flex flex-wrap items-center justify-between gap-2';
+
+                    const left = document.createElement('div');
+                    left.className = 'flex items-center gap-2 flex-wrap';
+                    left.innerHTML = `
+                        <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">${q.grade}年級・${q.subject}</span>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold">出處：${q.source || '108課綱素養題庫'}</span>
+                        ${meta.errorType ? `<span class="px-2.5 py-0.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">錯因：${meta.errorType}</span>` : ''}
+                    `;
+
+                    const right = document.createElement('div');
+                    right.className = 'flex items-center gap-2.5 text-xs';
+                    right.innerHTML = `
+                        <span class="text-slate-400">累計錯 ${meta.wrongCount} 次</span>
+                        ${meta.graduated
+                            ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">3/3 已畢業</span>'
+                            : `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold">連對 ${meta.streak}/3</span>`
+                        }
+                    `;
+
+                    top.appendChild(left);
+                    top.appendChild(right);
+                    card.appendChild(top);
+
+                    // 三連對進度條
+                    const barWrap = document.createElement('div');
+                    barWrap.className = 'grid grid-cols-3 gap-1.5';
+                    [1, 2, 3].forEach(step => {
+                        const seg = document.createElement('div');
+                        seg.className = `h-2 rounded-full ${meta.streak >= step ? 'bg-emerald-500' : 'bg-slate-200'}`;
+                        barWrap.appendChild(seg);
+                    });
+                    card.appendChild(barWrap);
+
+                    const qTitle = document.createElement('p');
+                    qTitle.className = 'font-bold text-slate-900 text-sm sm:text-base leading-relaxed';
+                    qTitle.textContent = q.question;
+                    card.appendChild(qTitle);
+
+                    if (meta.lastWrongOption !== undefined && meta.lastWrongOption !== null && q.options[meta.lastWrongOption]) {
+                        const wrongPick = document.createElement('div');
+                        wrongPick.className = 'inline-block text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200';
+                        wrongPick.textContent = `上次誤選：(${labels[meta.lastWrongOption]}) ${q.options[meta.lastWrongOption]}`;
+                        card.appendChild(wrongPick);
+                    }
+
+                    // 完整詳解、解題過程、觀念糾正與記憶神助攻
+                    const detailBox = document.createElement('div');
+                    detailBox.className = 'p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-2.5';
+
+                    const ansLine = document.createElement('div');
+                    ansLine.className = 'font-bold text-emerald-700';
+                    ansLine.textContent = `✓ 正確答案：(${labels[q.answer]}) ${q.options[q.answer]}`;
+                    detailBox.appendChild(ansLine);
+
+                    if (q.steps) {
+                        const sDiv = document.createElement('div');
+                        sDiv.className = 'p-3 rounded-xl bg-white border border-slate-200 text-slate-700 whitespace-pre-line leading-relaxed';
+                        sDiv.textContent = `【解題過程】\n${q.steps}`;
+                        detailBox.appendChild(sDiv);
+                    }
+
+                    if (q.conceptFix) {
+                        const cDiv = document.createElement('div');
+                        cDiv.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 whitespace-pre-line leading-relaxed';
+                        cDiv.textContent = `【錯在哪裡與正確觀念】\n${q.conceptFix}`;
+                        detailBox.appendChild(cDiv);
+                    }
+
+                    if (q.memoryTip && q.memoryTip.tip) {
+                        const mDiv = document.createElement('div');
+                        mDiv.className = 'p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-950 leading-relaxed';
+                        mDiv.textContent = `🧠 記憶神助攻（${q.memoryTip.method || '記憶技巧'}）：${q.memoryTip.tip}`;
+                        detailBox.appendChild(mDiv);
+                    }
+
+                    card.appendChild(detailBox);
+                    container.appendChild(card);
+                });
+            }
+
+            function startMistakeReviewMode(fastMode) {
+                mistakeFastMode = Boolean(fastMode);
+                const allQ = getAllQuestions();
+                const activeIds = Object.keys(appState.mistakes).filter(id => !appState.mistakes[id].graduated);
+                mistakeReviewQueue = allQ.filter(q => activeIds.includes(q.id));
+
+                if (mistakeReviewQueue.length === 0) {
+                    showToast('目前沒有待攻克錯題！先去素養題庫或 10 題過關挑戰練練手吧。', 'info');
+                    return;
+                }
+
+                mistakeReviewIndex = 0;
+                const arena = document.getElementById('mistake-review-arena');
+                arena.classList.remove('hidden');
+                renderMistakeReviewCard();
+            }
+
+            function renderMistakeReviewCard() {
+                const arena = document.getElementById('mistake-review-arena');
+                arena.innerHTML = '';
+
+                if (mistakeReviewIndex >= mistakeReviewQueue.length) {
+                    arena.innerHTML = `
+                        <div class="text-center py-6 space-y-3">
+                            <div class="text-3xl">🎉</div>
+                            <h3 class="font-bold text-lg text-slate-900">本輪錯題特訓完成！</h3>
+                            <p class="text-xs text-slate-500">可再次點擊上方「三連對特訓」或「集中快速複習」繼續加強。</p>
+                            <button type="button" onclick="document.getElementById('mistake-review-arena').classList.add('hidden');" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">收合特訓區</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const q = mistakeReviewQueue[mistakeReviewIndex];
+                const meta = appState.mistakes[q.id];
+                const labels = ['A', 'B', 'C', 'D'];
+
+                const head = document.createElement('div');
+                head.className = 'flex items-center justify-between gap-2 pb-3 mb-4 border-b border-rose-100';
+                head.innerHTML = `
+                    <span class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800">
+                        ${mistakeFastMode ? '集中快速複習' : `三連對進度：${meta.streak} / 3`}（${mistakeReviewIndex + 1} / ${mistakeReviewQueue.length}）
+                    </span>
+                    <button type="button" onclick="document.getElementById('mistake-review-arena').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-600">關閉</button>
+                `;
+                arena.appendChild(head);
+
+                const srcBadge = document.createElement('div');
+                srcBadge.className = 'text-xs font-semibold text-blue-700 mb-2';
+                srcBadge.textContent = `${q.grade}年級・${q.subject}｜出處：${q.source || '108課綱素養題庫'}`;
+                arena.appendChild(srcBadge);
+
+                const qEl = document.createElement('div');
+                qEl.className = 'text-base sm:text-lg font-bold text-slate-900 mb-4 leading-relaxed';
+                qEl.textContent = q.question;
+                arena.appendChild(qEl);
+
+                const optWrap = document.createElement('div');
+                optWrap.className = 'space-y-2';
+                const btns = [];
+
+                q.options.forEach((opt, idx) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'w-full text-left p-3 rounded-xl border-2 border-slate-200 hover:border-rose-400 transition flex items-center gap-3 text-sm font-medium';
+                    b.innerHTML = `<span class="w-6 h-6 rounded-md bg-slate-100 font-bold text-xs flex items-center justify-center">${labels[idx]}</span><span>${opt}</span>`;
+                    b.addEventListener('click', () => {
+                        btns.forEach(x => { x.disabled = true; });
+                        const isCorrect = idx === q.answer;
+                        recordAnswerStat(q.subject, isCorrect);
+
+                        if (isCorrect) {
+                            btns[idx].classList.add('border-emerald-500', 'bg-emerald-50');
+                            meta.streak += 1;
+                            if (meta.streak >= 3 || mistakeFastMode) {
+                                meta.graduated = true;
+                                addBonusPoints(20);
+                            }
+                        } else {
+                            btns[idx].classList.add('border-rose-500', 'bg-rose-50');
+                            btns[q.answer].classList.add('border-emerald-500', 'bg-emerald-50');
+                            meta.streak = 0;
+                            meta.wrongCount += 1;
+                            meta.lastWrongOption = idx;
+                        }
+
+                        saveState();
+                        renderSubjectPieChart();
+                        renderPeriodStats();
+                        renderMistakesList(currentMistakeListTab);
+                        appendQuestionDetailBox(arena, q, isCorrect, idx);
+
+                        const nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.className = 'mt-3 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold';
+                        nextBtn.textContent = '下一題 →';
+                        nextBtn.addEventListener('click', () => {
+                            mistakeReviewIndex += 1;
+                            renderMistakeReviewCard();
+                        });
+                        arena.appendChild(nextBtn);
+                    });
+                    btns.push(b);
+                    optWrap.appendChild(b);
+                });
+
+                arena.appendChild(optWrap);
+            }
+
+            // =========================================================================
+            // 10. 2 小時 10 題綜合過關挑戰（優先抽已學/錯題＋未滿7題警告音效與指定警示語）
+            // =========================================================================
+            function playWarningAlarmSound() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const offsets = [0, 0.28, 0.56];
+                    offsets.forEach(t => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(880, ctx.currentTime + t);
+                        osc.frequency.exponentialRampToValueAtTime(520, ctx.currentTime + t + 0.2);
+
+                        gain.gain.setValueAtTime(0.35, ctx.currentTime + t);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + t + 0.22);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + t);
+                        osc.stop(ctx.currentTime + t + 0.23);
+                    });
+                } catch (err) {
+                    console.warn('音效播放受瀏覽器限制:', err);
+                }
+            }
+
+            function openGatekeeperModal(isManual) {
+                const modal = document.getElementById('gatekeeper-modal');
+                const closeBtn = document.getElementById('btn-close-gatekeeper');
+                modal.classList.remove('hidden');
+
+                if (isManual) closeBtn.classList.remove('hidden');
+                else closeBtn.classList.add('hidden');
+
+                // 優先挑出錯題本中尚未畢業的題目，再搭配全科題庫補足 10 題
+                const allQ = getAllQuestions();
+                const mistakeIds = Object.keys(appState.mistakes).filter(id => !appState.mistakes[id].graduated);
+                const priorityPool = allQ.filter(q => mistakeIds.includes(q.id)).sort(() => Math.random() - 0.5);
+                const restPool = allQ.filter(q => !mistakeIds.includes(q.id)).sort(() => Math.random() - 0.5);
+                const pool = [...priorityPool, ...restPool];
+
+                gatekeeperQuestions = [];
+                for (let i = 0; i < 10; i += 1) {
+                    gatekeeperQuestions.push(pool[i % pool.length]);
+                }
+
+                gatekeeperIndex = 0;
+                gatekeeperScore = 0;
+                gatekeeperAnswered = false;
+                renderGatekeeperQuestion();
+            }
+
+            function closeGatekeeperModalIfAllowed() {
+                document.getElementById('gatekeeper-modal').classList.add('hidden');
+            }
+
+            function renderGatekeeperQuestion() {
+                const body = document.getElementById('gatekeeper-body');
+                body.innerHTML = '';
+
+                const q = gatekeeperQuestions[gatekeeperIndex];
+                const labels = ['A', 'B', 'C', 'D'];
+                const pct = (gatekeeperIndex / 10) * 100;
+
+                const prog = document.createElement('div');
+                prog.className = 'mb-4';
+                prog.innerHTML = `
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+                        <span>第 <span class="text-orange-600 text-sm">${gatekeeperIndex + 1}</span> / 10 題</span>
+                        <span>已答對：<span class="text-emerald-600 text-sm">${gatekeeperScore}</span> 題（過關需 ≥ 7 題）</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div class="bg-amber-500 h-full transition-all duration-300" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                body.appendChild(prog);
+
+                const tagLine = document.createElement('div');
+                tagLine.className = 'flex flex-wrap items-center gap-2 mb-3 text-xs';
+                tagLine.innerHTML = `
+                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white font-bold">${q.grade}年級・${q.subject}</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-semibold">出處：${q.source || '108課綱素養題庫'}</span>
+                    <span class="text-slate-500">${q.unitTitle}</span>
+                `;
+                body.appendChild(tagLine);
+
+                const qEl = document.createElement('div');
+                qEl.className = 'text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-5 whitespace-pre-line';
+                qEl.textContent = q.question;
+                body.appendChild(qEl);
+
+                const optWrap = document.createElement('div');
+                optWrap.className = 'space-y-2.5';
+                const optBtns = [];
+
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-orange-500 hover:bg-orange-50/40 transition flex items-start gap-3';
+                    btn.innerHTML = `
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0">${labels[idx]}</span>
+                        <span class="text-sm sm:text-base text-slate-800 font-medium pt-0.5">${opt}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (gatekeeperAnswered) return;
+                        gatekeeperAnswered = true;
+
+                        const isCorrect = idx === q.answer;
+                        recordAnswerStat(q.subject, isCorrect);
+                        if (isCorrect) {
+                            gatekeeperScore += 1;
+                        } else {
+                            const prev = appState.mistakes[q.id];
+                            appState.mistakes[q.id] = {
+                                streak: 0,
+                                wrongCount: (prev ? prev.wrongCount : 0) + 1,
+                                lastWrongOption: idx,
+                                errorType: prev?.errorType || '',
+                                graduated: false
+                            };
+                        }
+                        saveState();
+
+                        optBtns.forEach((b, i) => {
+                            b.disabled = true;
+                            if (i === q.answer) b.classList.add('border-emerald-500', 'bg-emerald-50');
+                            else if (i === idx && !isCorrect) b.classList.add('border-rose-500', 'bg-rose-50');
+                        });
+
+                        appendQuestionDetailBox(body, q, isCorrect, idx);
+
+                        const nextWrap = document.createElement('div');
+                        nextWrap.className = 'mt-4 flex justify-end';
+                        const nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.className = 'px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition';
+                        nextBtn.textContent = gatekeeperIndex < 9 ? '下一題 →' : '查看 10 題過關結果';
+                        nextBtn.addEventListener('click', () => {
+                            if (gatekeeperIndex < 9) {
+                                gatekeeperIndex += 1;
+                                gatekeeperAnswered = false;
+                                renderGatekeeperQuestion();
+                            } else {
+                                renderGatekeeperFinalResult();
+                            }
+                        });
+                        nextWrap.appendChild(nextBtn);
+                        body.appendChild(nextWrap);
+                    });
+
+                    optBtns.push(btn);
+                    optWrap.appendChild(btn);
+                });
+
+                body.appendChild(optWrap);
+            }
+
+            function renderGatekeeperFinalResult() {
+                const body = document.getElementById('gatekeeper-body');
+                body.innerHTML = '';
+                const passed = gatekeeperScore >= 7;
+
+                if (passed) {
+                    appState.gatekeeperRemainingSec = 7200;
+                    addBonusPoints(15);
+                    saveState();
+                    document.getElementById('btn-close-gatekeeper').classList.remove('hidden');
+
+                    body.innerHTML = `
+                        <div class="text-center py-6 space-y-4">
+                            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-4xl">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                                得分：${gatekeeperScore} / 10 題（達標 ≥ 7 題）
+                            </div>
+                            <h3 class="text-2xl font-black text-slate-900">挑戰成功！放行繼續使用手機 🎉</h3>
+                            <p class="text-sm text-slate-600 max-w-md mx-auto">
+                                已重置下一個 <strong>2 小時（02:00:00）</strong>守護計時器，並獲得 +15 衝刺動能！
+                            </p>
+                            <button type="button" onclick="closeGatekeeperModalIfAllowed()" class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base transition">
+                                放行並返回畫面
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    playWarningAlarmSound();
+                    const weakSubjects = [...new Set(gatekeeperQuestions.filter((item, i) => i >= gatekeeperScore).map(item => item.subject))];
+                    const suggestText = weakSubjects.length > 0 ? `建議優先翻開課本複習：${weakSubjects.join('、')}。` : '建議翻開課本複習剛剛答錯的單元觀念。';
+
+                    body.innerHTML = `
+                        <div class="bg-rose-600 text-white rounded-2xl p-6 text-center space-y-4 shadow-lg border-4 border-rose-300 alert-pulse">
+                            <div class="w-16 h-16 rounded-full bg-white text-rose-600 flex items-center justify-center mx-auto text-3xl">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="text-xs font-bold bg-rose-800/60 inline-block px-3 py-1 rounded-full">
+                                未達過關門檻：答對 ${gatekeeperScore} / 10 題（需至少 7 題）
+                            </div>
+                            <h3 class="text-xl sm:text-2xl font-black leading-snug">
+                                你必須要在加強哦!現在此刻打開你的課本復習
+                            </h3>
+                            <p class="text-xs sm:text-sm text-rose-100 leading-relaxed">
+                                ${suggestText}錯題已收錄至錯題本並附上解題步驟與記憶提示。
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                                <button type="button" onclick="playWarningAlarmSound()" class="px-4 py-2.5 rounded-xl bg-rose-800 hover:bg-rose-900 text-white text-xs font-bold transition">
+                                    <i class="fa-solid fa-volume-high mr-1"></i> 重播警告音效
+                                </button>
+                                <button type="button" onclick="openGatekeeperModal(false)" class="px-5 py-2.5 rounded-xl bg-white text-rose-700 hover:bg-rose-50 text-sm font-black transition">
+                                    我複習好了・重新挑戰 10 題
+                                </button>
+                                <button type="button" onclick="closeGatekeeperModalIfAllowed(); switchView('mistakes');" class="px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 text-xs font-black transition">
+                                    前往錯題本看詳解
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // =========================================================================
+            // 11. 頁面最下方：隨機科學學習與記憶方法教學
+            // =========================================================================
+            function pickRandomStudyMethod(animate) {
+                let nextIdx = Math.floor(Math.random() * STUDY_METHODS_DB.length);
+                if (STUDY_METHODS_DB.length > 1 && nextIdx === currentStudyMethodIdx) {
+                    nextIdx = (nextIdx + 1) % STUDY_METHODS_DB.length;
+                }
+                currentStudyMethodIdx = nextIdx;
+                const m = STUDY_METHODS_DB[currentStudyMethodIdx];
+
+                document.getElementById('study-method-index-label').textContent = `${m.category} #${currentStudyMethodIdx + 1} / ${STUDY_METHODS_DB.length}`;
+                document.getElementById('study-method-title').textContent = m.name;
+
+                const cardEl = document.getElementById('study-method-card');
+                cardEl.innerHTML = `
+                    <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200/80 space-y-3">
+                        <span class="inline-block text-xs font-bold px-3 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200">${m.badge}</span>
+                        <p class="text-sm sm:text-base font-bold text-slate-800 leading-relaxed">${m.tagline}</p>
+                        <div class="pt-2 border-t border-slate-200/70 text-xs text-slate-600">
+                            <strong class="text-slate-800">適用情境：</strong>${m.bestFor}
+                        </div>
+                    </div>
+                    <div class="lg:col-span-7 bg-slate-50/70 rounded-2xl p-5 border border-slate-200/80">
+                        <div class="text-xs font-bold text-blue-700 uppercase tracking-wider mb-3">實戰操作步驟</div>
+                        <ol class="space-y-2.5">
+                            ${m.steps.map((st, idx) => `
+                                <li class="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
+                                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                    <span>${st}</span>
+                                </li>
+                            `).join('')}
+                        </ol>
+                    </div>
+                `;
+
+                if (animate) {
+                    cardEl.classList.remove('fade-in');
+                    void cardEl.offsetWidth;
+                    cardEl.classList.add('fade-in');
+                }
+            }
+
+            function toggleAllStudyMethodsDrawer() {
+                const drawer = document.getElementById('all-study-methods-drawer');
+                const hidden = drawer.classList.contains('hidden');
+                if (!hidden) {
+                    drawer.classList.add('hidden');
+                    return;
+                }
+                drawer.classList.remove('hidden');
+                drawer.innerHTML = '';
+
+                STUDY_METHODS_DB.forEach((m, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-slate-50 rounded-xl p-4 border border-slate-200 flex flex-col justify-between gap-2';
+                    div.innerHTML = `
+                        <div>
+                            <div class="text-xs font-bold text-blue-700">${m.category}・${m.badge}</div>
+                            <h3 class="font-bold text-sm text-slate-900 mt-0.5">${m.name}</h3>
+                            <p class="text-xs text-slate-600 mt-1">${m.tagline}</p>
+                        </div>
+                    `;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'self-start text-xs font-bold text-blue-600 hover:underline';
+                    btn.textContent = '切換為此方法詳讀';
+                    btn.addEventListener('click', () => {
+                        currentStudyMethodIdx = idx;
+                        const selected = STUDY_METHODS_DB[idx];
+                        document.getElementById('study-method-index-label').textContent = `${selected.category} #${idx + 1} / ${STUDY_METHODS_DB.length}`;
+                        document.getElementById('study-method-title').textContent = selected.name;
+                        drawer.classList.add('hidden');
+                        pickRandomStudyMethod(true);
+                    });
+                    div.appendChild(btn);
+                    drawer.appendChild(div);
+                });
+            }
+
+            // =========================================================================
+            // 12. Gemini AI 家教與動態素養出題（含解題步驟、觀念糾正與記憶神助攻）
+            // =========================================================================
+            const apiKey = '';
+
+            async function callGeminiWithRetry(url, payload, maxRetries) {
+                const retries = maxRetries || 3;
+                let delay = 1000;
+                for (let attempt = 0; attempt <= retries; attempt += 1) {
+                    try {
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) {
+                            if (attempt < retries && (res.status === 429 || res.status >= 500)) {
+                                await new Promise(r => setTimeout(r, delay));
+                                delay *= 2;
+                                continue;
+                            }
+                            throw new Error(`HTTP ${res.status}`);
+                        }
+                        return await res.json();
+                    } catch (err) {
+                        if (attempt < retries) {
+                            await new Promise(r => setTimeout(r, delay));
+                            delay *= 2;
+                        } else {
+                            throw err;
+                        }
+                    }
+                }
+            }
+
+            async function generateAIQuestionForCurrentUnit() {
+                const btn = document.getElementById('btn-ai-gen-question');
+                const currentUnit = CURRICULUM_DATA.find(u => u.id === appState.selectedUnitId) || CURRICULUM_DATA[0];
+                const semObj = SEMESTERS.find(s => s.id === currentUnit.semester) || SEMESTERS[4];
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>出題中...</span>';
+
+                const prompt = `請針對台灣國中 108 課綱「${semObj.name} ${currentUnit.subject}科－${currentUnit.title}」（核心：${currentUnit.previewConcept}），設計一題全新的「會考素養單選題」，並仔細驗證題目與答案正確性。
+請以繁體中文回答，包含：
+1. question：題幹
+2. options：4 個選項的陣列
+3. answer：正確選項索引（0、1、2 或 3）
+4. steps：詳細解題步驟
+5. conceptFix：錯在哪裡與正確觀念建立
+6. memoryMethod：記憶方法名稱（例如：諧音聯想法、畫面增強法、對比反差法、口訣法）
+7. memoryTip：幫助記憶的具體提示
+8. explanation：簡明結論`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'OBJECT',
+                            properties: {
+                                question: { type: 'STRING' },
+                                options: { type: 'ARRAY', items: { type: 'STRING' } },
+                                answer: { type: 'INTEGER' },
+                                steps: { type: 'STRING' },
+                                conceptFix: { type: 'STRING' },
+                                memoryMethod: { type: 'STRING' },
+                                memoryTip: { type: 'STRING' },
+                                explanation: { type: 'STRING' }
+                            },
+                            required: ['question', 'options', 'answer', 'steps', 'conceptFix', 'memoryMethod', 'memoryTip', 'explanation']
+                        }
+                    }
+                };
+
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    const result = await callGeminiWithRetry(url, payload);
+                    const raw = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!raw) throw new Error('無 AI 回應');
+
+                    const parsed = JSON.parse(raw);
+                    if (!Array.isArray(parsed.options) || parsed.options.length !== 4) {
+                        throw new Error('選項數量不符');
+                    }
+
+                    const newQ = {
+                        id: `ai-${Date.now()}`,
+                        grade: semObj.grade,
+                        subject: currentUnit.subject,
+                        unitTitle: currentUnit.title,
+                        source: 'Gemini AI 依108課綱即時命題',
+                        level: '會考素養模擬',
+                        question: parsed.question,
+                        options: parsed.options,
+                        answer: Math.min(3, Math.max(0, Number(parsed.answer) || 0)),
+                        steps: parsed.steps,
+                        conceptFix: parsed.conceptFix,
+                        memoryTip: {
+                            method: parsed.memoryMethod || '記憶聯想法',
+                            tip: parsed.memoryTip || ''
+                        },
+                        explanation: parsed.explanation
+                    };
+
+                    appState.customQuestions.unshift(newQ);
+                    saveState();
+                    currentQuizList.unshift(newQ);
+                    currentQuizIndex = 0;
+                    currentQuizAnswered = false;
+                    renderQuizQuestion();
+                    showToast(`✨ 已生成「${currentUnit.subject}」新素養題！`, 'success');
+                } catch (err) {
+                    console.error(err);
+                    showToast('AI 暫時無法連線，已為您切換至內建素養題庫。', 'warning');
+                    resetQuizSession();
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> <span>AI 生成新素養題</span>';
+                }
+            }
+
+            function renderChatMessages() {
+                const container = document.getElementById('chat-messages-container');
+                container.innerHTML = '';
+
+                if (appState.chatHistory.length === 0) {
+                    const welcome = document.createElement('div');
+                    welcome.className = 'bg-indigo-50/80 border border-indigo-100 rounded-2xl p-4 text-sm text-slate-700 leading-relaxed';
+                    welcome.textContent = '你好！我是你的蘇格拉底引導式家教。遇到不會的題目、想要記住公式或觀念時，先告訴我你目前的想法，我會用提示、生活比喻與記憶技巧一步步陪你推導！';
+                    container.appendChild(welcome);
+                    return;
+                }
+
+                appState.chatHistory.forEach(msg => {
+                    const row = document.createElement('div');
+                    const isUser = msg.role === 'user';
+                    row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+                    const bubble = document.createElement('div');
+                    bubble.className = `max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
+                        isUser
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-slate-100 text-slate-800 border border-slate-200'
+                    }`;
+                    bubble.textContent = msg.text;
+                    row.appendChild(bubble);
+                    container.appendChild(row);
+                });
+
+                container.scrollTop = container.scrollHeight;
+            }
+
+            function quickAskTutor(text) {
+                switchView('tutor');
+                document.getElementById('chat-input').value = text;
+            }
+
+            function clearChatHistory() {
+                appState.chatHistory = [];
+                saveState();
+                renderChatMessages();
+            }
+
+            async function handleChatSubmit(event) {
+                event.preventDefault();
+                const input = document.getElementById('chat-input');
+                const btn = document.getElementById('btn-chat-send');
+                const userText = input.value.trim();
+                if (!userText) return;
+
+                appState.chatHistory.push({ role: 'user', text: userText });
+                input.value = '';
+                renderChatMessages();
+
+                btn.disabled = true;
+                try {
+                    const sysPrompt = '你是親切、擅長引導台灣國中生（七至九年級，108課綱、會考與高中銜接）的蘇格拉底式家教。請先用生活例子或啟發性問題引導學生思考，不要直接給死背答案，並在適當時提供諧音、圖像或口訣等記憶技巧。使用繁體中文。';
+                    const contents = appState.chatHistory.slice(-8).map(m => ({
+                        role: m.role === 'user' ? 'user' : 'model',
+                        parts: [{ text: m.text }]
+                    }));
+                    const payload = {
+                        systemInstruction: { parts: [{ text: sysPrompt }] },
+                        contents: contents
+                    };
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                    const result = await callGeminiWithRetry(url, payload);
+                    const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text || '老師正在整理想法，請再試一次。';
+                    appState.chatHistory.push({ role: 'assistant', text: reply });
+                    saveState();
+                    renderChatMessages();
+                } catch (err) {
+                    console.error(err);
+                    appState.chatHistory.push({
+                        role: 'assistant',
+                        text: '目前網路連線較忙，你可以先試著把題目條件寫出來，並問自己「已知什麼、要求什麼」，稍後再試一次喔！'
+                    });
+                    saveState();
+                    renderChatMessages();
+                } finally {
+                    btn.disabled = false;
+                }
+            }
+
+            // =========================================================================
+            // 13. 備份與還原 Modal
+            // =========================================================================
+            function openBackupModal() {
+                document.getElementById('backup-modal').classList.remove('hidden');
+            }
+
+            function closeBackupModal() {
+                document.getElementById('backup-modal').classList.add('hidden');
+            }
+
+            function exportProgressJSON() {
+                const jsonStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `108課綱領航員備份_${getTodayDateKey()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('已下載學習紀錄備份檔！', 'success');
+            }
+
+            function copyProgressJSON() {
+                const ta = document.getElementById('import-json-textarea');
+                ta.value = JSON.stringify(appState);
+                ta.select();
+                document.execCommand('copy');
+                showToast('已複製備份 JSON 至剪貼簿！', 'success');
+            }
+
+            function importProgressJSON() {
+                const raw = document.getElementById('import-json-textarea').value.trim();
+                if (!raw) {
+                    showToast('請先貼上備份 JSON 資料', 'warning');
+                    return;
+                }
+                try {
+                    const parsed = JSON.parse(raw);
+                    appState = { ...appState, ...parsed };
+                    ensureTodayStats();
+                    saveState();
+                    renderCurriculumFilters();
+                    renderUnitListAndDetail();
+                    renderSubjectPieChart();
+                    renderPeriodStats();
+                    renderMistakesList(currentMistakeListTab);
+                    closeBackupModal();
+                    showToast('✅ 學習紀錄已成功還原！', 'success');
+                } catch (err) {
+                    showToast('JSON 格式有誤，請檢查後再試。', 'error');
+                }
+            }
+
+            // =========================================================================
+            // 14. 全域函式掛載與啟動初始化
+            // =========================================================================
+            window.switchView = switchView;
+            window.openGatekeeperModal = openGatekeeperModal;
+            window.closeGatekeeperModalIfAllowed = closeGatekeeperModalIfAllowed;
+            window.playWarningAlarmSound = playWarningAlarmSound;
+            window.openAutomationGuideModal = function () {
+                document.getElementById('automation-guide-modal').classList.remove('hidden');
+            };
+            window.openBackupModal = openBackupModal;
+            window.closeBackupModal = closeBackupModal;
+            window.exportProgressJSON = exportProgressJSON;
+            window.copyProgressJSON = copyProgressJSON;
+            window.importProgressJSON = importProgressJSON;
+            window.resetQuizSession = resetQuizSession;
+            window.generateAIQuestionForCurrentUnit = generateAIQuestionForCurrentUnit;
+            window.renderSubjectPieChart = renderSubjectPieChart;
+            window.switchStatsPeriod = switchStatsPeriod;
+            window.logManualStudyTime = logManualStudyTime;
+            window.renderMistakesList = renderMistakesList;
+            window.startMistakeReviewMode = startMistakeReviewMode;
+            window.handleChatSubmit = handleChatSubmit;
+            window.quickAskTutor = quickAskTutor;
+            window.clearChatHistory = clearChatHistory;
+            window.pickRandomStudyMethod = pickRandomStudyMethod;
+            window.toggleAllStudyMethodsDrawer = toggleAllStudyMethodsDrawer;
+
+            window.addEventListener('DOMContentLoaded', () => {
+                loadState();
+                updateDashboardStats();
+                renderCurriculumFilters();
+                renderUnitListAndDetail();
+                pickRandomStudyMethod(false);
+                startTimers();
+
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('mode') === 'gatekeeper') {
+                    openGatekeeperModal(false);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
