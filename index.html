@@ -1364,7 +1364,7 @@
         const prompt = `你是台灣 108 課綱國中會考命題專家。請出 1 題「${targetSubj}」科的素養單選題（4 個選項），嚴格以純 JSON 格式回覆（不要 markdown 程式碼區塊），欄位包含：
 {"question":"題目文字","options":["選項A","選項B","選項C","選項D"],"answerIndex":0,"explanation":"詳細解析","mythFix":"常見迷思提醒","memoryAid":"一句記憶口訣"}`;
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1955,7 +1955,7 @@ async function sendTutorMessage(e) {
         }));
 
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
