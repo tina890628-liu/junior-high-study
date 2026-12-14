@@ -1917,7 +1917,7 @@
       renderTutorChat();
     }
 
-    async function sendTutorMessage(e) {
+async function sendTutorMessage(e) {
       e.preventDefault();
       const inputEl = document.getElementById("tutorInput");
       const text = inputEl.value.trim();
@@ -1954,21 +1954,35 @@
           parts: [{ text: m.text }]
         }));
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemInstruction }] },
-            contents
-          })
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents
+            })
+          }
+        );
+
         const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "我聽到了，請再補充一步你的想法，我們一起往下推。";
+
+        if (!res.ok || data.error) {
+          const errMsg = data?.error?.message || `HTTP ${res.status}`;
+          throw new Error(errMsg);
+        }
+
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!reply) {
+          throw new Error("API 回傳空白內容（可能觸發安全篩選）");
+        }
+
         appState.tutorMessages.push({ role: "assistant", text: reply });
       } catch (err) {
         appState.tutorMessages.push({
           role: "assistant",
-          text: "連線家教服務時發生問題，請稍後再試或檢查 API Key。"
+          text: `⚠️ AI 回覆失敗：${err.message || "未知錯誤"}`
         });
       } finally {
         saveState();
